@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import PendingBar from "@/app/PendingBar";
 import { Geist, Geist_Mono } from "next/font/google";
 import { TOPICS, topicMeta } from "@/lib/topics";
 import Pwa from "./Pwa";
@@ -26,12 +27,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <header className="site-header">
           <div className="container header-row">
-            <Link href="/" className="brand">
+            <Link href="/" className="brand"><PendingBar />
               <span className="brand-mark" aria-hidden>.N</span>
               .NET Interview Prep
             </Link>
             <div className="header-actions">
-              <Link href="/reels" className="reel-link header-reels" aria-label="Reel mode">
+              <Link href="/reels" className="reel-link header-reels" aria-label="Reel mode"><PendingBar />
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="5" y="2" width="14" height="20" rx="3" /><path d="m10 9 5 3-5 3z" /></svg>
                 <span className="only-desktop-inline">Reels</span>
               </Link>

@@ -29,13 +29,16 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
+  // Page loads look up the saved HTML by path. Other requests need an exact match.
+  const cached = () => caches.match(req.mode === "navigate" ? url.pathname : req);
+  const net = fetch(req).then((res) => save(req, res));
+  e.waitUntil(net.catch(() => {}));
+  // Network first, but on a slow connection serve the saved copy after 3 seconds.
+  // The network answer still arrives in the background and refreshes the cache.
+  const slow = new Promise((r) => setTimeout(r, 3000)).then(cached).then((hit) => hit || net);
   e.respondWith(
-    fetch(req)
-      .then((res) => save(req, res))
-      .catch(() =>
-        // Page loads look up the saved HTML by path. Other requests need an exact match.
-        caches.match(req.mode === "navigate" ? url.pathname : req)
-          .then((hit) => hit || (req.mode === "navigate" ? caches.match("/") : Response.error())),
-      ),
+    Promise.race([net, slow]).catch(() =>
+      cached().then((hit) => hit || (req.mode === "navigate" ? caches.match("/") : Response.error())),
+    ),
   );
 });

@@ -44,6 +44,18 @@ export default function Reels({ topics }: { topics: Topic[] }) {
   const scroller = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
 
+  // Lock page scroll while reels are on screen. Next keeps this page alive but hidden after you leave,
+  // and runs this cleanup then, so the lock and any open sheet never outlive the visit.
+  useEffect(() => {
+    const html = document.documentElement;
+    const dialog = sheet.current;
+    html.classList.add("reels-open");
+    return () => {
+      html.classList.remove("reels-open");
+      dialog?.close();
+    };
+  }, []);
+
   const all: Card[] = topics.flatMap(({ questions, ...meta }) =>
     questions.map((q) => ({ ...q, key: `${meta.slug}/${q.id}`, topic: meta })),
   );

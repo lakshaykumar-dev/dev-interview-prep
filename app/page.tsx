@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PendingBar from "@/app/PendingBar";
 import { GROUPS, TOPICS } from "@/lib/topics";
 import { LEVELS } from "@/lib/types";
 import { OpenSearchButton } from "./GlobalSearch";
@@ -22,7 +23,7 @@ export default function Home() {
           <kbd className="only-desktop">Ctrl K</kbd>
         </OpenSearchButton>
         <div className="hero-actions">
-          <Link href="/reels" className="reel-link reel-link-lg">
+          <Link href="/reels" className="reel-link reel-link-lg"><PendingBar />
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="5" y="2" width="14" height="20" rx="3" /><path d="m10 9 5 3-5 3z" /></svg>
             <span><strong>Reel mode</strong><span className="muted">Swipe through questions one at a time</span></span>
           </Link>
@@ -43,7 +44,7 @@ export default function Home() {
           <h2>{group}</h2>
           <div className="cards">
             {TOPICS.filter((t) => t.group === group).map((t) => (
-              <Link key={t.slug} href={`/${t.slug}`} className="card" style={{ "--topic": t.color } as React.CSSProperties}>
+              <Link key={t.slug} href={`/${t.slug}`} className="card" style={{ "--topic": t.color } as React.CSSProperties}><PendingBar />
                 <div className="card-head">
                   <TopicMark mark={t.mark} color={t.color} size={40} />
                   <div>

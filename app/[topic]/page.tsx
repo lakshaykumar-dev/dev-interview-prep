@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PendingBar from "@/app/PendingBar";
 import { notFound } from "next/navigation";
 import { TOPICS, getTopic } from "@/lib/topics";
 import { LEVELS } from "@/lib/types";
@@ -32,7 +33,7 @@ export default async function TopicPage({ params }: PageProps<"/[topic]">) {
     <div className="topic-layout">
       <nav className="topic-nav" aria-label="Topics">
         {TOPICS.map((t) => (
-          <Link key={t.slug} href={`/${t.slug}`} aria-current={t.slug === slug ? "page" : undefined}>
+          <Link key={t.slug} href={`/${t.slug}`} aria-current={t.slug === slug ? "page" : undefined}><PendingBar />
             <TopicMark mark={t.mark} color={t.color} size={22} />
             {t.title}
           </Link>
@@ -43,7 +44,7 @@ export default async function TopicPage({ params }: PageProps<"/[topic]">) {
         <header className="topic-head">
           <TopicMark mark={topic.mark} color={topic.color} size={52} />
           <div>
-            <p className="crumb"><Link href="/">Home</Link> / {topic.group}</p>
+            <p className="crumb"><Link href="/">Home<PendingBar /></Link> / {topic.group}</p>
             <h1>{topic.title}</h1>
           </div>
         </header>
@@ -59,7 +60,7 @@ export default async function TopicPage({ params }: PageProps<"/[topic]">) {
         </div>
         <div className="topic-actions">
           <TopicProgress keys={topic.questions.map((q) => `${topic.slug}/${q.id}`)} />
-          <Link href={`/reels?topic=${topic.slug}`} className="reel-link">
+          <Link href={`/reels?topic=${topic.slug}`} className="reel-link"><PendingBar />
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="5" y="2" width="14" height="20" rx="3" /><path d="m10 9 5 3-5 3z" /></svg>
             Practice as reels
           </Link>
@@ -69,7 +70,7 @@ export default async function TopicPage({ params }: PageProps<"/[topic]">) {
 
         <nav className="pager" aria-label="Other topics">
           {[{ t: prev, label: "Previous", cls: "pager-card" }, { t: next, label: "Next", cls: "pager-card pager-next" }].map(({ t, label, cls }) => (
-            <Link key={label} href={`/${t.slug}`} className={cls}>
+            <Link key={label} href={`/${t.slug}`} className={cls}><PendingBar />
               <span className="pager-arrow" aria-hidden>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={label === "Next" ? "M5 12h14m-6-6 6 6-6 6" : "M19 12H5m6-6-6 6 6 6"} /></svg>
               </span>
