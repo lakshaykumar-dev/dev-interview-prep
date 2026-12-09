@@ -11,6 +11,8 @@ import bestPractices from "@/content/best-practices";
 import arrays from "@/content/arrays";
 import lists from "@/content/lists";
 import trees from "@/content/trees";
+import strings from "@/content/strings";
+import mathLogic from "@/content/math-logic";
 import interviewSkills from "@/content/interview-skills";
 
 export type TopicMeta = {
@@ -35,8 +37,10 @@ export const TOPICS: Topic[] = [
   { slug: "postgres", mark: "PG", color: "#1e40af", lang: "SQL", title: "PostgreSQL", group: "Databases", blurb: "Queries, JSONB, indexes, MVCC, vacuum and replication.", questions: postgres },
   { slug: "system-design", mark: "SD", color: "#475569", lang: "Code", title: "System Design", group: "System Design", blurb: "Scaling, caching, queues, databases and real design problems.", questions: systemDesign },
   { slug: "arrays", mark: "AR", color: "#0f766e", lang: "C#", title: "Arrays in C#", group: "Coding Problems", blurb: "Classic array problems solved in C# with their time and space cost.", questions: arrays },
+  { slug: "strings", mark: "SG", color: "#a16207", lang: "C#", title: "Strings in C#", group: "Coding Problems", blurb: "Reverse, palindrome, anagram, vowels, brackets and other classic string problems.", questions: strings },
   { slug: "lists", mark: "LI", color: "#4d7c0f", lang: "C#", title: "List<T> in C#", group: "Coding Problems", blurb: "List problems with the loop way and the LINQ way side by side.", questions: lists },
   { slug: "trees", mark: "TR", color: "#15803d", lang: "C#", title: "Binary Trees in C#", group: "Coding Problems", blurb: "Traversals, BST checks and path problems with simple recursion.", questions: trees },
+  { slug: "math-logic", mark: "ML", color: "#57534e", lang: "C#", title: "Math and Logic in C#", group: "Coding Problems", blurb: "Factorial, Fibonacci, primes, FizzBuzz, swaps, bits and the classic sorts.", questions: mathLogic },
   { slug: "ai", mark: "AI", color: "#be185d", lang: "Code", title: "AI for Developers", group: "AI", blurb: "LLMs, prompts, embeddings, RAG, agents and AI in .NET apps.", questions: ai },
   { slug: "interview-skills", mark: "IS", color: "#c2410c", lang: "Template", title: "Interview Skills", group: "Career", blurb: "Introducing yourself, STAR stories, production issues, conflicts and the questions to ask.", questions: interviewSkills },
 ];
