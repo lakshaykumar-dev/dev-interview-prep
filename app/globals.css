@@ -601,3 +601,48 @@ html:has(.reels-shell) { overflow: hidden; }
 
 /* Templates are words, so they wrap instead of scrolling */
 .code-block[data-lang="Template"] pre { white-space: pre-wrap; }
+
+/* Motion polish. Small, quick and calm. */
+html { scroll-behavior: smooth; }
+main > * { animation: page-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* Home cards come in one after another */
+.card { animation: page-in 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.card:nth-child(2) { animation-delay: 30ms; }
+.card:nth-child(3) { animation-delay: 60ms; }
+.card:nth-child(4) { animation-delay: 90ms; }
+.card:nth-child(5) { animation-delay: 120ms; }
+.card:nth-child(n+6) { animation-delay: 150ms; }
+
+/* Press feedback on everything you tap */
+.btn, .chip, .learn-btn, .ghost-btn, .reel-link, .search-trigger, .hero-search, .segmented button, .sheet-done, .sheet-restart, .reels-icon-btn {
+  transition: transform 0.12s ease, background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.btn:active, .chip:active, .learn-btn:active, .ghost-btn:active, .reel-link:active, .search-trigger:active,
+.hero-search:active, .segmented button:active, .sheet-done:active, .sheet-restart:active:not(:disabled),
+.reels-icon-btn:active:not(:disabled), .card:active, .pager-card:active { transform: scale(0.98); }
+.reel-link:hover, .hero-search:hover { box-shadow: var(--shadow); }
+
+/* The level tab and sidebar link slide their highlight in */
+.segmented button, .topic-nav a { transition: background 0.2s, color 0.2s, box-shadow 0.2s, transform 0.12s ease; }
+
+/* A small pop when you mark something learned */
+.learn-btn.on svg, details.q.learned .num svg { animation: check-pop 0.32s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes check-pop { from { transform: scale(0.4); opacity: 0; } }
+
+/* The header gains a soft shadow once you scroll */
+@supports (animation-timeline: scroll()) {
+  .site-header { animation: header-lift linear both; animation-timeline: scroll(); animation-range: 0 120px; }
+  @keyframes header-lift { to { box-shadow: 0 1px 10px rgba(24, 24, 27, 0.06); } }
+}
+
+/* Respect people who turn motion off */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+  }
+  details.q::details-content { transition-duration: 0.01ms !important; }
+}

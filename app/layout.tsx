@@ -22,7 +22,7 @@ const PAGES = ["/", "/reels", ...TOPICS.map((t) => `/${t.slug}`)];
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
         <header className="site-header">
           <div className="container header-row">
