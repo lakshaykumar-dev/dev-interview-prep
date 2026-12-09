@@ -21,6 +21,12 @@ export default function Home() {
           <span>Search {allKeys.length} questions</span>
           <kbd className="only-desktop">Ctrl K</kbd>
         </OpenSearchButton>
+        <div className="hero-actions">
+          <Link href="/reels" className="reel-link reel-link-lg">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="5" y="2" width="14" height="20" rx="3" /><path d="m10 9 5 3-5 3z" /></svg>
+            <span><strong>Reel mode</strong><span className="muted">Swipe through questions one at a time</span></span>
+          </Link>
+        </div>
         <div className="hero-stats">
           <div><strong>{allKeys.length}</strong><span>questions</span></div>
           <div><strong>{TOPICS.length}</strong><span>topics</span></div>
