@@ -191,7 +191,7 @@ export default function QuestionList({ questions, topic, lang }: { questions: Qu
                         <p className="short-answer"><Highlight text={q.a[0]} words={words} /></p>
                         {q.a.slice(1).map((p, j) => <p key={j}><Highlight text={p} words={words} /></p>)}
                         {q.code && (
-                          <div className="code-block">
+                          <div className="code-block" data-lang={lang}>
                             <div className="code-head">
                               <span>{lang}</span>
                               <CopyButton label="Copy" text={() => q.code!.trim()} className="code-copy" icon="M8 8h12v12H8zM4 16V4h12" />

@@ -11,6 +11,7 @@ import bestPractices from "@/content/best-practices";
 import arrays from "@/content/arrays";
 import lists from "@/content/lists";
 import trees from "@/content/trees";
+import interviewSkills from "@/content/interview-skills";
 
 export type TopicMeta = {
   slug: string;
@@ -37,6 +38,7 @@ export const TOPICS: Topic[] = [
   { slug: "lists", mark: "LI", color: "#4d7c0f", lang: "C#", title: "List<T> in C#", group: "Coding Problems", blurb: "List problems with the loop way and the LINQ way side by side.", questions: lists },
   { slug: "trees", mark: "TR", color: "#15803d", lang: "C#", title: "Binary Trees in C#", group: "Coding Problems", blurb: "Traversals, BST checks and path problems with simple recursion.", questions: trees },
   { slug: "ai", mark: "AI", color: "#be185d", lang: "Code", title: "AI for Developers", group: "AI", blurb: "LLMs, prompts, embeddings, RAG, agents and AI in .NET apps.", questions: ai },
+  { slug: "interview-skills", mark: "IS", color: "#c2410c", lang: "Template", title: "Interview Skills", group: "Career", blurb: "Introducing yourself, STAR stories, production issues, conflicts and the questions to ask.", questions: interviewSkills },
 ];
 
 export const GROUPS = [...new Set(TOPICS.map((t) => t.group))];

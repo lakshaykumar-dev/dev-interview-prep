@@ -582,3 +582,6 @@ html:has(.reels-shell) { overflow: hidden; }
   .hit .badge { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 4px; }
   .hit:active { background: var(--accent-soft); }
 }
+
+/* Templates are words, so they wrap instead of scrolling */
+.code-block[data-lang="Template"] pre { white-space: pre-wrap; }

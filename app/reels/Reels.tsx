@@ -180,7 +180,7 @@ export default function Reels({ topics }: { topics: Topic[] }) {
                     <p className="short-answer">{c.a[0]}</p>
                     {c.a.slice(1).map((p, j) => <p key={j}>{p}</p>)}
                     {c.code && (
-                      <div className="code-block">
+                      <div className="code-block" data-lang={c.topic.lang}>
                         <div className="code-head"><span>{c.topic.lang}</span></div>
                         <pre><code>{c.code.trim()}</code></pre>
                       </div>
