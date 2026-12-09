@@ -194,11 +194,15 @@ kbd {
 
 /* Toolbar */
 .toolbar {
-  position: sticky; top: 60px; z-index: 5;
-  background: var(--bg); padding: 14px 0 10px; margin: 8px 0 4px;
-  display: flex; flex-direction: column; gap: 10px;
+  z-index: 5; background: var(--bg); padding: 10px 0 6px; margin: 8px 0 4px;
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 12px;
 }
-.search-all { align-self: flex-start; padding: 0; }
+.toolbar > .search-all, .toolbar > .toolbar-row { grid-column: 1 / -1; }
+.toolbar .search-box input { padding: 8px 0; }
+.toolbar-row { font-size: 0.88rem; }
+/* Pin the filters only when the screen is tall enough to spare the room */
+@media (min-height: 900px) and (min-width: 801px) { .toolbar { position: sticky; top: 60px; } }
+.search-all { justify-self: start; padding: 0; }
 .segmented {
   display: flex; padding: 3px; gap: 2px; background: #ececee; border-radius: 10px; overflow-x: auto; scrollbar-width: none;
 }
@@ -549,7 +553,7 @@ html:has(.reels-shell) { overflow: hidden; }
   .topic-nav a { white-space: nowrap; border: 1px solid var(--border); background: var(--surface); border-radius: 999px; font-size: 0.88rem; padding: 4px 12px 4px 5px; gap: 7px; }
   .topic-nav a[aria-current="page"] { outline: 0; border-color: var(--text); }
   .topic-head { gap: 12px; }
-  .toolbar { position: static; padding-top: 10px; }
+  .toolbar { grid-template-columns: 1fr; }
   .segmented button { padding: 6px 8px; font-size: 0.84rem; }
 
   .level-head { flex-direction: column; gap: 2px; }
