@@ -3,20 +3,25 @@
 import { useEffect, useRef, useState } from "react";
 import { LEVELS, type Level, type Question } from "@/lib/types";
 import { useLearned } from "@/lib/progress";
+import { Highlight, wordsOf } from "@/lib/highlight";
 import { openGlobalSearch } from "./GlobalSearch";
 
-type Item = Question;
+const LEVEL_INFO: Record<Level, string> = {
+  Basic: "Start here. Core ideas every interviewer checks.",
+  Intermediate: "How things work in real projects and under the hood.",
+  Advanced: "Deeper questions for senior roles and tough follow ups.",
+};
 
-const matches = (q: Item, words: string[]) => {
+const matches = (q: Question, words: string[]) => {
   const text = (q.q + " " + q.a.join(" ") + " " + (q.code ?? "")).toLowerCase();
   return words.every((w) => text.includes(w));
 };
 
-function CopyButton({ text, label }: { text: () => string; label: string }) {
+function CopyButton({ text, label, className = "link-btn" }: { text: () => string; label: string; className?: string }) {
   const [done, setDone] = useState(false);
   return (
     <button
-      className="link-btn"
+      className={className}
       onClick={() => navigator.clipboard.writeText(text()).then(() => {
         setDone(true);
         setTimeout(() => setDone(false), 1500);
@@ -27,15 +32,21 @@ function CopyButton({ text, label }: { text: () => string; label: string }) {
   );
 }
 
-export default function QuestionList({ questions, topic }: { questions: Item[]; topic: string }) {
+const Chevron = () => (
+  <svg className="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
+
+export default function QuestionList({ questions, topic, lang }: { questions: Question[]; topic: string; lang: string }) {
   const [level, setLevel] = useState<Level | "All">("All");
   const [query, setQuery] = useState("");
   const [hideLearned, setHideLearned] = useState(false);
   const { learned, toggle } = useLearned();
-  const listRef = useRef<HTMLOListElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const keyOf = (q: Item) => `${topic}/${q.id}`;
+  const keyOf = (q: Question) => `${topic}/${q.id}`;
 
   useEffect(() => {
     // Open the question named in the url hash, e.g. /dotnet#what-is-the-clr
@@ -63,33 +74,63 @@ export default function QuestionList({ questions, topic }: { questions: Item[]; 
     };
   }, []);
 
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const visible = (q: Item, l: Level | "All") =>
+  const words = wordsOf(query);
+  const visible = (q: Question, l: Level | "All") =>
     (l === "All" || q.level === l) && matches(q, words) && !(hideLearned && learned.has(keyOf(q)));
   const shown = questions.filter((q) => visible(q, level));
   const learnedCount = questions.filter((q) => learned.has(keyOf(q))).length;
-  const toggleAll = (open: boolean) => listRef.current?.querySelectorAll("details").forEach((d) => (d.open = open));
+  const allDetails = () => [...(listRef.current?.querySelectorAll("details") ?? [])];
+  const toggleAll = (open: boolean) => allDetails().forEach((d) => (d.open = open));
+
+  const openNext = (id: string) => {
+    const list = allDetails();
+    const i = list.findIndex((d) => d.id === id);
+    const next = list[i + 1];
+    list[i].open = false;
+    if (next) {
+      next.open = true;
+      next.scrollIntoView({ block: "start" });
+    }
+  };
+
+  // With the All filter, show Basic, Intermediate and Advanced as their own sections
+  const sections = level === "All"
+    ? LEVELS.map((l) => ({ level: l, items: shown.filter((q) => q.level === l) })).filter((s) => s.items.length)
+    : [{ level, items: shown }];
+  let n = 0;
 
   return (
     <div>
       <div className="toolbar">
-        <input
-          ref={searchRef}
-          className="search"
-          type="search"
-          placeholder="Search this topic"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          aria-label="Search this topic"
-        />
+        <div className="search-box">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+            <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+          </svg>
+          <input
+            ref={searchRef}
+            type="text"
+            inputMode="search"
+            enterKeyHint="search"
+            autoComplete="off"
+            placeholder="Search this topic"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Search this topic"
+          />
+          {query && (
+            <button className="clear-btn" onClick={() => setQuery("")} aria-label="Clear search">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          )}
+        </div>
         {words.length > 0 && (
           <button className="link-btn search-all" onClick={() => openGlobalSearch(query)}>
-            Search all topics for “{query.trim()}”
+            Search all topics for “{query.trim()}” →
           </button>
         )}
-        <div className="filters" role="group" aria-label="Filter by level">
+        <div className="segmented" role="group" aria-label="Filter by level">
           {(["All", ...LEVELS] as const).map((l) => (
-            <button key={l} className="chip" aria-pressed={level === l} onClick={() => setLevel(l)}>
+            <button key={l} aria-pressed={level === l} onClick={() => setLevel(l)} className={l === "All" ? undefined : `seg-${l.toLowerCase()}`}>
               {l} <span className="chip-count">{questions.filter((q) => visible(q, l)).length}</span>
             </button>
           ))}
@@ -107,44 +148,68 @@ export default function QuestionList({ questions, topic }: { questions: Item[]; 
       </div>
 
       {shown.length === 0 && (
-        <p className="muted empty">
-          {hideLearned && learnedCount ? "Nothing left here. You marked everything as learned." : "No questions match. Try fewer words or another level."}
-        </p>
+        <div className="empty">
+          <p>{hideLearned && learnedCount ? "Nothing left here. You marked everything as learned." : "No questions match in this topic."}</p>
+          {words.length > 0 && <button className="btn" onClick={() => openGlobalSearch(query)}>Search all topics instead</button>}
+        </div>
       )}
 
-      <ol className="questions" ref={listRef}>
-        {shown.map((q, i) => {
-          const key = keyOf(q);
-          const isLearned = learned.has(key);
-          return (
-            <li key={key}>
-              <details id={q.id} className={isLearned ? "learned" : undefined}>
-                <summary>
-                  <span className="num" aria-hidden>{isLearned ? "✓" : i + 1}</span>
-                  <span className="q-text">{q.q}</span>
-                  <span className={`badge badge-${q.level.toLowerCase()}`}>{q.level}</span>
-                </summary>
-                <div className="answer">
-                  {q.a.map((p, j) => <p key={j}>{p}</p>)}
-                  {q.code && (
-                    <div className="code">
-                      <CopyButton label="Copy code" text={() => q.code!.trim()} />
-                      <pre><code>{q.code.trim()}</code></pre>
-                    </div>
-                  )}
-                  <div className="answer-actions">
-                    <label className="check">
-                      <input type="checkbox" checked={isLearned} onChange={() => toggle(key)} />
-                      I know this one
-                    </label>
-                    <CopyButton label="Copy link" text={() => `${location.origin}/${topic}#${q.id}`} />
-                  </div>
-                </div>
-              </details>
-            </li>
-          );
-        })}
-      </ol>
+      <div ref={listRef}>
+        {sections.map((s) => (
+          <section key={s.level} className="level-section">
+            {level === "All" && (
+              <div className="level-head">
+                <h2><span className={`dot dot-${s.level.toLowerCase()}`} />{s.level}<span className="muted">{s.items.length}</span></h2>
+                <p className="muted">{LEVEL_INFO[s.level]}</p>
+              </div>
+            )}
+            <ol className="questions">
+              {s.items.map((q) => {
+                const key = keyOf(q);
+                const isLearned = learned.has(key);
+                const num = ++n;
+                return (
+                  <li key={key}>
+                    <details id={q.id} className={`q q-${q.level.toLowerCase()}${isLearned ? " learned" : ""}`}>
+                      <summary>
+                        <span className="num" aria-hidden>{isLearned ? "✓" : num}</span>
+                        <span className="q-text"><Highlight text={q.q} words={words} /></span>
+                        {level !== "All" || words.length ? <span className={`badge badge-${q.level.toLowerCase()}`}>{q.level}</span> : null}
+                        <Chevron />
+                      </summary>
+                      <div className="answer">
+                        <div className="short-answer">
+                          <span className="label">Short answer</span>
+                          <p><Highlight text={q.a[0]} words={words} /></p>
+                        </div>
+                        {q.a.slice(1).map((p, j) => <p key={j}><Highlight text={p} words={words} /></p>)}
+                        {q.code && (
+                          <div className="code-block">
+                            <div className="code-head">
+                              <span>{lang}</span>
+                              <CopyButton label="Copy" text={() => q.code!.trim()} className="code-copy" />
+                            </div>
+                            <pre><code>{q.code.trim()}</code></pre>
+                          </div>
+                        )}
+                        <div className="answer-actions">
+                          <button className={isLearned ? "learn-btn on" : "learn-btn"} aria-pressed={isLearned} onClick={() => toggle(key)}>
+                            {isLearned ? "✓ Learned" : "Mark as learned"}
+                          </button>
+                          <span className="answer-links">
+                            <CopyButton label="Copy link" text={() => `${location.origin}/${topic}#${q.id}`} />
+                            <button className="link-btn" onClick={() => openNext(q.id)}>Next →</button>
+                          </span>
+                        </div>
+                      </div>
+                    </details>
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        ))}
+      </div>
     </div>
   );
 }

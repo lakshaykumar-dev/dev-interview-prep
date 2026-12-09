@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
-import { TOPICS } from "@/lib/topics";
+import { TOPICS, topicMeta } from "@/lib/topics";
 import Pwa from "./Pwa";
 import GlobalSearch from "./GlobalSearch";
 import "./globals.css";
@@ -31,7 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               .NET Interview Prep
             </Link>
             <div className="header-actions">
-              <GlobalSearch />
+              <GlobalSearch topics={topicMeta()} />
               <Pwa pages={PAGES} />
             </div>
           </div>

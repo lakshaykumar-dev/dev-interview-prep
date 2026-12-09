@@ -12,29 +12,36 @@ import arrays from "@/content/arrays";
 import lists from "@/content/lists";
 import trees from "@/content/trees";
 
-export type Topic = {
+export type TopicMeta = {
   slug: string;
   title: string;
   group: string;
   blurb: string;
-  questions: Question[];
+  mark: string; // two letter logo
+  color: string;
+  lang: string; // label on code blocks
 };
 
+export type Topic = TopicMeta & { questions: Question[] };
+
 export const TOPICS: Topic[] = [
-  { slug: "dotnet", title: "C# and .NET", group: ".NET", blurb: "C# basics, the CLR, ASP.NET Core, EF Core, async code and performance.", questions: dotnet },
-  { slug: "aspnet-core", title: "ASP.NET Core", group: ".NET", blurb: "MVC, Razor Pages, Blazor, SignalR, routing, filters and caching.", questions: aspnetCore },
-  { slug: "best-practices", title: "Testing and Best Practices", group: ".NET", blurb: "Unit tests, mocking, SOLID, CI/CD, security and clean code.", questions: bestPractices },
-  { slug: "angular", title: "Angular", group: "Frontend", blurb: "Components, services, routing, forms, RxJS and signals.", questions: angular },
-  { slug: "react", title: "React", group: "Frontend", blurb: "Components, hooks, state, rendering and performance.", questions: react },
-  { slug: "sqlserver", title: "SQL Server", group: "Databases", blurb: "Queries, joins, indexes, transactions, locking and tuning.", questions: sqlserver },
-  { slug: "postgres", title: "PostgreSQL", group: "Databases", blurb: "Queries, JSONB, indexes, MVCC, vacuum and replication.", questions: postgres },
-  { slug: "system-design", title: "System Design", group: "System Design", blurb: "Scaling, caching, queues, databases and real design problems.", questions: systemDesign },
-  { slug: "arrays", title: "Arrays in C#", group: "Coding Problems", blurb: "Classic array problems solved in C# with their time and space cost.", questions: arrays },
-  { slug: "lists", title: "List<T> in C#", group: "Coding Problems", blurb: "List problems with the loop way and the LINQ way side by side.", questions: lists },
-  { slug: "trees", title: "Binary Trees in C#", group: "Coding Problems", blurb: "Traversals, BST checks and path problems with simple recursion.", questions: trees },
-  { slug: "ai", title: "AI for Developers", group: "AI", blurb: "LLMs, prompts, embeddings, RAG, agents and AI in .NET apps.", questions: ai },
+  { slug: "dotnet", mark: "C#", color: "#2563eb", lang: "C#", title: "C# and .NET", group: ".NET", blurb: "C# basics, the CLR, ASP.NET Core, EF Core, async code and performance.", questions: dotnet },
+  { slug: "aspnet-core", mark: "AC", color: "#0e7490", lang: "C#", title: "ASP.NET Core", group: ".NET", blurb: "MVC, Razor Pages, Blazor, SignalR, routing, filters and caching.", questions: aspnetCore },
+  { slug: "best-practices", mark: "TP", color: "#047857", lang: "C#", title: "Testing and Best Practices", group: ".NET", blurb: "Unit tests, mocking, SOLID, CI/CD, security and clean code.", questions: bestPractices },
+  { slug: "angular", mark: "NG", color: "#dc2626", lang: "TypeScript", title: "Angular", group: "Frontend", blurb: "Components, services, routing, forms, RxJS and signals.", questions: angular },
+  { slug: "react", mark: "RE", color: "#0284c7", lang: "TSX", title: "React", group: "Frontend", blurb: "Components, hooks, state, rendering and performance.", questions: react },
+  { slug: "sqlserver", mark: "MS", color: "#b45309", lang: "SQL", title: "SQL Server", group: "Databases", blurb: "Queries, joins, indexes, transactions, locking and tuning.", questions: sqlserver },
+  { slug: "postgres", mark: "PG", color: "#1e40af", lang: "SQL", title: "PostgreSQL", group: "Databases", blurb: "Queries, JSONB, indexes, MVCC, vacuum and replication.", questions: postgres },
+  { slug: "system-design", mark: "SD", color: "#475569", lang: "Code", title: "System Design", group: "System Design", blurb: "Scaling, caching, queues, databases and real design problems.", questions: systemDesign },
+  { slug: "arrays", mark: "AR", color: "#0f766e", lang: "C#", title: "Arrays in C#", group: "Coding Problems", blurb: "Classic array problems solved in C# with their time and space cost.", questions: arrays },
+  { slug: "lists", mark: "LI", color: "#4d7c0f", lang: "C#", title: "List<T> in C#", group: "Coding Problems", blurb: "List problems with the loop way and the LINQ way side by side.", questions: lists },
+  { slug: "trees", mark: "TR", color: "#15803d", lang: "C#", title: "Binary Trees in C#", group: "Coding Problems", blurb: "Traversals, BST checks and path problems with simple recursion.", questions: trees },
+  { slug: "ai", mark: "AI", color: "#be185d", lang: "Code", title: "AI for Developers", group: "AI", blurb: "LLMs, prompts, embeddings, RAG, agents and AI in .NET apps.", questions: ai },
 ];
 
 export const GROUPS = [...new Set(TOPICS.map((t) => t.group))];
+
+export const topicMeta = (): (TopicMeta & { count: number })[] =>
+  TOPICS.map(({ questions, ...t }) => ({ ...t, count: questions.length }));
 
 export const getTopic = (slug: string) => TOPICS.find((t) => t.slug === slug);
