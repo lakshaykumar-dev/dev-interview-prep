@@ -85,18 +85,25 @@ export default function QuestionList({ questions, topic, lang }: { questions: Qu
   const shown = questions.filter((q) => visible(q, level));
   const learnedCount = questions.filter((q) => learned.has(keyOf(q))).length;
   const allDetails = () => [...(listRef.current?.querySelectorAll("details") ?? [])];
-  const toggleAll = (open: boolean) => allDetails().forEach((d) => (d.open = open));
+  const collapseAll = () => allDetails().forEach((d) => (d.open = false));
+
+  // Opening one question closes the others (same details name). If a long answer above
+  // closed, the row moves up, so bring it back into view once the animation ends.
+  const onToggle = (e: React.SyntheticEvent<HTMLDetailsElement>) => {
+    const el = e.currentTarget;
+    if (!el.open) return;
+    setTimeout(() => {
+      const top = el.getBoundingClientRect().top;
+      if (top < 70 || top > innerHeight - 80) el.scrollIntoView({ block: "start", behavior: "smooth" });
+    }, 320);
+  };
 
   const openNext = (id: string) => {
     const list = allDetails();
     const i = list.findIndex((d) => d.id === id);
     const next = list[i + 1];
-    list[i].open = false;
-    if (next) {
-      next.open = true;
-      // Wait for the close animation so the scroll lands on the right spot
-      setTimeout(() => next.scrollIntoView({ block: "start", behavior: "smooth" }), 300);
-    }
+    if (next) next.open = true; // onToggle scrolls it into view
+    else list[i].open = false;
   };
 
   // With the All filter, show Basic, Intermediate and Advanced as their own sections
@@ -146,10 +153,7 @@ export default function QuestionList({ questions, topic, lang }: { questions: Qu
             <input type="checkbox" checked={hideLearned} onChange={(e) => setHideLearned(e.target.checked)} />
             Hide learned ({learnedCount})
           </label>
-          <span>
-            <button className="link-btn" onClick={() => toggleAll(true)}>Expand all</button>
-            <button className="link-btn" onClick={() => toggleAll(false)}>Collapse all</button>
-          </span>
+          <button className="link-btn" onClick={collapseAll}>Collapse all</button>
         </div>
       </div>
 
@@ -176,7 +180,7 @@ export default function QuestionList({ questions, topic, lang }: { questions: Qu
                 const num = ++n;
                 return (
                   <li key={key}>
-                    <details id={q.id} className={isLearned ? "q learned" : "q"}>
+                    <details id={q.id} name={`q-${topic}`} onToggle={onToggle} className={isLearned ? "q learned" : "q"}>
                       <summary>
                         <span className="num" aria-hidden>{isLearned ? <Icon d={CHECK} size={14} /> : String(num).padStart(2, "0")}</span>
                         <span className="q-text"><Highlight text={q.q} words={words} /></span>
