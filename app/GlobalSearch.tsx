@@ -141,7 +141,7 @@ export default function GlobalSearch({ topics }: { topics: Meta[] }) {
                 enterKeyHint="search"
                 autoComplete="off"
                 spellCheck={false}
-                placeholder={`Search ${topics.reduce((n, t) => n + t.count, 0)} questions`}
+                placeholder={`Search ${topics.reduce((n, t) => n + t.count, 0)} questions…`}
                 value={query}
                 onChange={(e) => update(e.target.value)}
                 onKeyDown={onInputKey}

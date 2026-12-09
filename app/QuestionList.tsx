@@ -22,6 +22,7 @@ function CopyButton({ text, label, className = "link-btn", icon }: { text: () =>
   return (
     <button
       className={className}
+      aria-live="polite"
       onClick={() => navigator.clipboard.writeText(text()).then(() => {
         setDone(true);
         setTimeout(() => setDone(false), 1500);
@@ -125,7 +126,7 @@ export default function QuestionList({ questions, topic, lang }: { questions: Qu
             inputMode="search"
             enterKeyHint="search"
             autoComplete="off"
-            placeholder="Search this topic"
+            placeholder="Search this topic…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Search this topic"
@@ -196,7 +197,7 @@ export default function QuestionList({ questions, topic, lang }: { questions: Qu
                               <span>{lang}</span>
                               <CopyButton label="Copy" text={() => q.code!.trim()} className="code-copy" icon="M8 8h12v12H8zM4 16V4h12" />
                             </div>
-                            <pre><code>{q.code.trim()}</code></pre>
+                            <pre translate="no"><code>{q.code.trim()}</code></pre>
                           </div>
                         )}
                         <div className="answer-actions">

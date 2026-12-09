@@ -25,6 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
+        <a href="#main" className="skip-link">Skip to content</a>
         <header className="site-header">
           <div className="container header-row">
             <Link href="/" className="brand"><PendingBar />
@@ -41,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             </div>
           </div>
         </header>
-        <main className="container">{children}</main>
+        <main id="main" className="container">{children}</main>
         <footer className="site-footer container">
           <p>Practice a little every day. Say the answer out loud before you open it.</p>
           <p><a href="https://github.com/lakshaykumar-dev/dev-interview-prep">Source on GitHub</a></p>

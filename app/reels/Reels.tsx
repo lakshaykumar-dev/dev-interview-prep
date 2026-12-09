@@ -194,7 +194,7 @@ export default function Reels({ topics }: { topics: Topic[] }) {
                     {c.code && (
                       <div className="code-block" data-lang={c.topic.lang}>
                         <div className="code-head"><span>{c.topic.lang}</span></div>
-                        <pre><code>{c.code.trim()}</code></pre>
+                        <pre translate="no"><code>{c.code.trim()}</code></pre>
                       </div>
                     )}
                   </div>

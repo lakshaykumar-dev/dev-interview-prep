@@ -159,7 +159,8 @@ kbd {
   border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-sm);
   transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 }
-.card:hover { border-color: var(--border-strong); box-shadow: var(--shadow); transform: translateY(-1px); text-decoration: none; }
+.card:hover { border-color: var(--border-strong); box-shadow: var(--shadow); text-decoration: none; }
+@media (hover: hover) and (pointer: fine) { .card:hover { transform: translateY(-1px); } }
 .card-head { display: flex; align-items: center; gap: 12px; }
 .card-head .muted { font-size: 0.8rem; }
 .card p { color: var(--text-2); margin: 0; font-size: 0.93rem; flex: 1; }
@@ -254,7 +255,7 @@ details.q[open] .q-text { font-weight: 600; }
 details.learned:not([open]) .q-text { color: var(--muted); }
 .chevron {
   display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%;
-  color: var(--muted); transition: transform 0.25s ease, background 0.15s, color 0.15s;
+  color: var(--muted); transition: transform 200ms var(--ease-out), background 0.15s, color 0.15s;
 }
 summary:hover .chevron { background: var(--subtle); color: var(--text); }
 details[open] > summary .chevron { transform: rotate(180deg); background: var(--subtle); color: var(--text); }
@@ -311,8 +312,10 @@ code { font-family: var(--font-geist-mono), ui-monospace, monospace; }
   background: var(--subtle); color: var(--muted); transition: background 0.15s, color 0.15s, transform 0.15s;
 }
 .pager-card:hover .pager-arrow { background: var(--border); color: var(--text); }
-.pager-card:hover:not(.pager-next) .pager-arrow { transform: translateX(-2px); }
-.pager-next:hover .pager-arrow { transform: translateX(2px); }
+@media (hover: hover) and (pointer: fine) {
+  .pager-card:hover:not(.pager-next) .pager-arrow { transform: translateX(-2px); }
+  .pager-next:hover .pager-arrow { transform: translateX(2px); }
+}
 .pager-text { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.35; }
 .pager-label { font-size: 0.8rem; color: var(--muted); }
 .pager-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -325,9 +328,8 @@ code { font-family: var(--font-geist-mono), ui-monospace, monospace; }
   background: var(--surface); color: var(--text);
   box-shadow: 0 24px 64px rgba(24, 24, 27, 0.18), 0 2px 6px rgba(24, 24, 27, 0.06);
 }
-.search-dialog[open] { display: flex; animation: pop 0.14s ease-out; }
+.search-dialog[open] { display: flex; }
 .search-dialog::backdrop { background: rgba(24, 24, 27, 0.4); backdrop-filter: blur(2px); }
-@keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(0.99); } }
 .search-panel { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; }
 .search-head { display: flex; gap: 10px; align-items: center; padding: 12px; border-bottom: 1px solid var(--border); }
 .search-head .search-box { flex: 1; min-width: 0; box-shadow: none; }
@@ -446,7 +448,7 @@ html.reels-open { overflow: hidden; }
   background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); color: var(--text);
   transition: transform 0.15s, background 0.15s;
 }
-.reel-actions > *:active .reel-action-icon { transform: scale(0.9); }
+.reel-actions > *:active .reel-action-icon { transform: scale(0.95); }
 .reel-actions .on { color: #15803d; }
 .reel-actions .on .reel-action-icon { background: var(--green); border-color: var(--green); color: #fff; }
 
@@ -598,25 +600,25 @@ html.reels-open { overflow: hidden; }
 
 /* Motion polish. Small, quick and calm. */
 html { scroll-behavior: smooth; }
-main > * { animation: page-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1); }
-@keyframes page-in { from { opacity: 0; transform: translateY(6px); } }
+main > * { animation: page-in 200ms var(--ease-out); }
+@keyframes page-in { from { opacity: 0; transform: translateY(4px); } }
 
 
 /* Press feedback on everything you tap */
 .btn, .chip, .learn-btn, .ghost-btn, .reel-link, .search-trigger, .hero-search, .segmented button, .sheet-done, .sheet-restart, .reels-icon-btn {
-  transition: transform 0.12s ease, background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+  transition: transform 160ms var(--ease-out), background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
 }
 .btn:active, .chip:active, .learn-btn:active, .ghost-btn:active, .reel-link:active, .search-trigger:active,
 .hero-search:active, .segmented button:active, .sheet-done:active, .sheet-restart:active:not(:disabled),
-.reels-icon-btn:active:not(:disabled), .card:active, .pager-card:active { transform: scale(0.98); }
+.reels-icon-btn:active:not(:disabled), .card:active, .pager-card:active { transform: scale(0.97); }
 .reel-link:hover, .hero-search:hover { box-shadow: var(--shadow); }
 
 /* The level tab and sidebar link slide their highlight in */
-.segmented button, .topic-nav a { transition: background 0.2s, color 0.2s, box-shadow 0.2s, transform 0.12s ease; }
+.segmented button, .topic-nav a { transition: background 0.2s, color 0.2s, box-shadow 0.2s, transform 160ms var(--ease-out); }
 
 /* A small pop when you mark something learned */
-.learn-btn.on svg, details.q.learned .num svg { animation: check-pop 0.32s cubic-bezier(0.3, 1.6, 0.5, 1); }
-@keyframes check-pop { from { transform: scale(0.4); opacity: 0; } }
+.learn-btn.on svg, details.q.learned .num svg { animation: check-pop 200ms var(--ease-out); }
+@keyframes check-pop { from { transform: scale(0.9); opacity: 0; } }
 
 /* The header gains a soft shadow once you scroll */
 @supports (animation-timeline: scroll()) {
@@ -659,3 +661,17 @@ main > * { animation: page-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1); }
   animation: pending-grow 8s cubic-bezier(0.1, 0.7, 0.2, 1) 120ms both;
 }
 @keyframes pending-grow { from { transform: scaleX(0); } 4% { transform: scaleX(0.2); } to { transform: scaleX(0.92); } }
+
+/* Web Interface Guidelines and Emil Kowalski polish */
+:root { --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+a, button, summary, label, input, [role="button"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3 { text-wrap: balance; }
+p, li { text-wrap: pretty; }
+details.q { scroll-margin-top: 76px; }
+.hero-stats strong { font-variant-numeric: tabular-nums; }
+.reels-sheet { overscroll-behavior: contain; }
+.skip-link {
+  position: fixed; top: 8px; left: 8px; z-index: 200; padding: 8px 14px; border-radius: 8px;
+  background: var(--text); color: #fff; font-weight: 600; transform: translateY(-150%);
+}
+.skip-link:focus { transform: none; text-decoration: none; }
