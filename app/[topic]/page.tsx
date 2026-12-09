@@ -24,8 +24,9 @@ export default async function TopicPage({ params }: PageProps<"/[topic]">) {
   if (!topic) notFound();
 
   const i = TOPICS.indexOf(topic);
-  const prev = TOPICS[i - 1];
-  const next = TOPICS[i + 1];
+  // Wrap around, so every topic has both neighbors
+  const prev = TOPICS[(i - 1 + TOPICS.length) % TOPICS.length];
+  const next = TOPICS[(i + 1) % TOPICS.length];
 
   return (
     <div className="topic-layout">
@@ -67,18 +68,19 @@ export default async function TopicPage({ params }: PageProps<"/[topic]">) {
         <QuestionList questions={topic.questions} topic={topic.slug} lang={topic.lang} />
 
         <nav className="pager" aria-label="Other topics">
-          {prev ? (
-            <Link href={`/${prev.slug}`} className="pager-card">
-              <span className="muted">← Previous</span>
-              <span className="pager-title"><TopicMark mark={prev.mark} color={prev.color} size={22} />{prev.title}</span>
+          {[{ t: prev, label: "Previous", cls: "pager-card" }, { t: next, label: "Next", cls: "pager-card pager-next" }].map(({ t, label, cls }) => (
+            <Link key={label} href={`/${t.slug}`} className={cls}>
+              <span className="pager-arrow" aria-hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={label === "Next" ? "M5 12h14m-6-6 6 6-6 6" : "M19 12H5m6-6-6 6 6 6"} /></svg>
+              </span>
+              <TopicMark mark={t.mark} color={t.color} size={36} />
+              <span className="pager-text">
+                <span className="pager-label">{label} topic</span>
+                <span className="pager-title">{t.title}</span>
+                <span className="pager-count">{t.questions.length} questions</span>
+              </span>
             </Link>
-          ) : <span />}
-          {next ? (
-            <Link href={`/${next.slug}`} className="pager-card pager-next">
-              <span className="muted">Next →</span>
-              <span className="pager-title"><TopicMark mark={next.mark} color={next.color} size={22} />{next.title}</span>
-            </Link>
-          ) : <span />}
+          ))}
         </nav>
       </div>
     </div>
