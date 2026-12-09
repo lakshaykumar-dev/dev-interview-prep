@@ -17,7 +17,7 @@ const matches = (q: Question, words: string[]) => {
   return words.every((w) => text.includes(w));
 };
 
-function CopyButton({ text, label, className = "link-btn" }: { text: () => string; label: string; className?: string }) {
+function CopyButton({ text, label, className = "link-btn", icon }: { text: () => string; label: string; className?: string; icon?: string }) {
   const [done, setDone] = useState(false);
   return (
     <button
@@ -27,16 +27,21 @@ function CopyButton({ text, label, className = "link-btn" }: { text: () => strin
         setTimeout(() => setDone(false), 1500);
       })}
     >
+      {icon && <Icon d={done ? CHECK : icon} size={14} />}
       {done ? "Copied" : label}
     </button>
   );
 }
 
-const Chevron = () => (
-  <svg className="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-    <path d="m6 9 6 6 6-6" />
+const Icon = ({ d, size = 16 }: { d: string; size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d={d} />
   </svg>
 );
+const CHEVRON = "m6 9 6 6 6-6";
+const CHECK = "M20 6 9 17l-5-5";
+const LINK = "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7";
+const ARROW = "M5 12h14m-6-6 6 6-6 6";
 
 export default function QuestionList({ questions, topic, lang }: { questions: Question[]; topic: string; lang: string }) {
   const [level, setLevel] = useState<Level | "All">("All");
@@ -89,7 +94,8 @@ export default function QuestionList({ questions, topic, lang }: { questions: Qu
     list[i].open = false;
     if (next) {
       next.open = true;
-      next.scrollIntoView({ block: "start" });
+      // Wait for the close animation so the scroll lands on the right spot
+      setTimeout(() => next.scrollIntoView({ block: "start", behavior: "smooth" }), 300);
     }
   };
 
@@ -159,46 +165,44 @@ export default function QuestionList({ questions, topic, lang }: { questions: Qu
           <section key={s.level} className="level-section">
             {level === "All" && (
               <div className="level-head">
-                <h2><span className={`dot dot-${s.level.toLowerCase()}`} />{s.level}<span className="muted">{s.items.length}</span></h2>
+                <h2><span className={`dot dot-${s.level.toLowerCase()}`} />{s.level}<span className="level-count">{s.items.length}</span></h2>
                 <p className="muted">{LEVEL_INFO[s.level]}</p>
               </div>
             )}
-            <ol className="questions">
+            <ol className="q-group">
               {s.items.map((q) => {
                 const key = keyOf(q);
                 const isLearned = learned.has(key);
                 const num = ++n;
                 return (
                   <li key={key}>
-                    <details id={q.id} className={`q q-${q.level.toLowerCase()}${isLearned ? " learned" : ""}`}>
+                    <details id={q.id} className={isLearned ? "q learned" : "q"}>
                       <summary>
-                        <span className="num" aria-hidden>{isLearned ? "✓" : num}</span>
+                        <span className="num" aria-hidden>{isLearned ? <Icon d={CHECK} size={14} /> : String(num).padStart(2, "0")}</span>
                         <span className="q-text"><Highlight text={q.q} words={words} /></span>
                         {level !== "All" || words.length ? <span className={`badge badge-${q.level.toLowerCase()}`}>{q.level}</span> : null}
-                        <Chevron />
+                        <span className="chevron"><Icon d={CHEVRON} size={16} /></span>
                       </summary>
                       <div className="answer">
-                        <div className="short-answer">
-                          <span className="label">Short answer</span>
-                          <p><Highlight text={q.a[0]} words={words} /></p>
-                        </div>
+                        <p className="short-answer"><Highlight text={q.a[0]} words={words} /></p>
                         {q.a.slice(1).map((p, j) => <p key={j}><Highlight text={p} words={words} /></p>)}
                         {q.code && (
                           <div className="code-block">
                             <div className="code-head">
                               <span>{lang}</span>
-                              <CopyButton label="Copy" text={() => q.code!.trim()} className="code-copy" />
+                              <CopyButton label="Copy" text={() => q.code!.trim()} className="code-copy" icon="M8 8h12v12H8zM4 16V4h12" />
                             </div>
                             <pre><code>{q.code.trim()}</code></pre>
                           </div>
                         )}
                         <div className="answer-actions">
                           <button className={isLearned ? "learn-btn on" : "learn-btn"} aria-pressed={isLearned} onClick={() => toggle(key)}>
-                            {isLearned ? "✓ Learned" : "Mark as learned"}
+                            <Icon d={CHECK} size={14} />
+                            {isLearned ? "Learned" : "Mark as learned"}
                           </button>
                           <span className="answer-links">
-                            <CopyButton label="Copy link" text={() => `${location.origin}/${topic}#${q.id}`} />
-                            <button className="link-btn" onClick={() => openNext(q.id)}>Next →</button>
+                            <CopyButton label="Copy link" className="ghost-btn" icon={LINK} text={() => `${location.origin}/${topic}#${q.id}`} />
+                            <button className="ghost-btn" onClick={() => openNext(q.id)}>Next <Icon d={ARROW} size={14} /></button>
                           </span>
                         </div>
                       </div>
