@@ -1,20 +1,23 @@
 import Link from "next/link";
 import { GROUPS, TOPICS } from "@/lib/topics";
 import { LEVELS } from "@/lib/types";
-import QuestionList from "./QuestionList";
+import { OpenSearchButton } from "./GlobalSearch";
 import TopicProgress from "./TopicProgress";
 
 export default function Home() {
-  const all = TOPICS.flatMap((t) => t.questions.map((q) => ({ ...q, topicSlug: t.slug, topicTitle: t.title })));
+  const all = TOPICS.flatMap((t) => t.questions);
 
   return (
     <>
       <section className="hero">
         <h1>Get ready for your .NET interview</h1>
         <p>{all.length} questions across {TOPICS.length} topics. Each topic goes from basic to advanced in plain words, so you understand the idea and not just the answer.</p>
-        <div className="hero-search">
-          <QuestionList questions={all} searchOnly />
-        </div>
+        <OpenSearchButton className="hero-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+            <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+          </svg>
+          Search all {all.length} questions, for example dependency injection
+        </OpenSearchButton>
         <p className="tip">Tip. Read the question, say your answer out loud, then open it and check. Tick “I know this one” to track your progress. It stays on this device.</p>
       </section>
 

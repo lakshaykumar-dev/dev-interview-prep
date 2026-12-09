@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
 import { TOPICS } from "@/lib/topics";
 import Pwa from "./Pwa";
+import GlobalSearch from "./GlobalSearch";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -29,7 +30,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <span className="brand-mark" aria-hidden>.N</span>
               .NET Interview Prep
             </Link>
-            <Pwa pages={PAGES} />
+            <div className="header-actions">
+              <GlobalSearch />
+              <Pwa pages={PAGES} />
+            </div>
           </div>
         </header>
         <main className="container">{children}</main>

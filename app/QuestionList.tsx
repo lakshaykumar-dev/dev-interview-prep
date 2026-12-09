@@ -1,14 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LEVELS, type Level, type Question } from "@/lib/types";
 import { useLearned } from "@/lib/progress";
+import { openGlobalSearch } from "./GlobalSearch";
 
-type Item = Question & { topicSlug?: string; topicTitle?: string };
+type Item = Question;
 
 const matches = (q: Item, words: string[]) => {
-  const text = (q.q + " " + q.a.join(" ") + " " + (q.topicTitle ?? "")).toLowerCase();
+  const text = (q.q + " " + q.a.join(" ") + " " + (q.code ?? "")).toLowerCase();
   return words.every((w) => text.includes(w));
 };
 
@@ -27,7 +27,7 @@ function CopyButton({ text, label }: { text: () => string; label: string }) {
   );
 }
 
-export default function QuestionList({ questions, topic, searchOnly = false }: { questions: Item[]; topic?: string; searchOnly?: boolean }) {
+export default function QuestionList({ questions, topic }: { questions: Item[]; topic: string }) {
   const [level, setLevel] = useState<Level | "All">("All");
   const [query, setQuery] = useState("");
   const [hideLearned, setHideLearned] = useState(false);
@@ -35,15 +35,19 @@ export default function QuestionList({ questions, topic, searchOnly = false }: {
   const listRef = useRef<HTMLOListElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const keyOf = (q: Item) => `${q.topicSlug ?? topic}/${q.id}`;
+  const keyOf = (q: Item) => `${topic}/${q.id}`;
 
   useEffect(() => {
     // Open the question named in the url hash, e.g. /dotnet#what-is-the-clr
-    const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-    if (el instanceof HTMLDetailsElement) {
-      el.open = true;
-      el.scrollIntoView();
-    }
+    const openFromHash = () => {
+      const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (el instanceof HTMLDetailsElement) {
+        el.open = true;
+        el.scrollIntoView();
+      }
+    };
+    openFromHash();
+    addEventListener("hashchange", openFromHash);
     // Press / to jump to search
     const onKey = (e: KeyboardEvent) => {
       const typing = e.target instanceof HTMLElement && e.target.closest("input, textarea");
@@ -53,7 +57,10 @@ export default function QuestionList({ questions, topic, searchOnly = false }: {
       }
     };
     addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
+    return () => {
+      removeEventListener("keydown", onKey);
+      removeEventListener("hashchange", openFromHash);
+    };
   }, []);
 
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -63,25 +70,23 @@ export default function QuestionList({ questions, topic, searchOnly = false }: {
   const learnedCount = questions.filter((q) => learned.has(keyOf(q))).length;
   const toggleAll = (open: boolean) => listRef.current?.querySelectorAll("details").forEach((d) => (d.open = open));
 
-  const search = (
-    <input
-      ref={searchRef}
-      className="search"
-      type="search"
-      placeholder={searchOnly ? "Search all questions, for example dependency injection" : "Search this topic"}
-      value={query}
-      onChange={(e) => setQuery(e.target.value)}
-      aria-label="Search questions"
-      autoFocus={searchOnly && words.length > 0}
-    />
-  );
-
-  if (searchOnly && !words.length) return search;
-
   return (
     <div>
       <div className="toolbar">
-        {search}
+        <input
+          ref={searchRef}
+          className="search"
+          type="search"
+          placeholder="Search this topic"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          aria-label="Search this topic"
+        />
+        {words.length > 0 && (
+          <button className="link-btn search-all" onClick={() => openGlobalSearch(query)}>
+            Search all topics for “{query.trim()}”
+          </button>
+        )}
         <div className="filters" role="group" aria-label="Filter by level">
           {(["All", ...LEVELS] as const).map((l) => (
             <button key={l} className="chip" aria-pressed={level === l} onClick={() => setLevel(l)}>
@@ -120,7 +125,6 @@ export default function QuestionList({ questions, topic, searchOnly = false }: {
                   <span className={`badge badge-${q.level.toLowerCase()}`}>{q.level}</span>
                 </summary>
                 <div className="answer">
-                  {q.topicTitle && <p className="muted"><Link href={`/${q.topicSlug}#${q.id}`}>{q.topicTitle}</Link></p>}
                   {q.a.map((p, j) => <p key={j}>{p}</p>)}
                   {q.code && (
                     <div className="code">
@@ -133,7 +137,7 @@ export default function QuestionList({ questions, topic, searchOnly = false }: {
                       <input type="checkbox" checked={isLearned} onChange={() => toggle(key)} />
                       I know this one
                     </label>
-                    <CopyButton label="Copy link" text={() => `${location.origin}/${q.topicSlug ?? topic}#${q.id}`} />
+                    <CopyButton label="Copy link" text={() => `${location.origin}/${topic}#${q.id}`} />
                   </div>
                 </div>
               </details>
