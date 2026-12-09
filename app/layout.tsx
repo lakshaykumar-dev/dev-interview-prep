@@ -1,0 +1,43 @@
+import type { Metadata, Viewport } from "next";
+import Link from "next/link";
+import { Geist, Geist_Mono } from "next/font/google";
+import { TOPICS } from "@/lib/topics";
+import Pwa from "./Pwa";
+import "./globals.css";
+
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://dev-interview-prep-psi.vercel.app"),
+  title: { default: ".NET Interview Prep", template: "%s | .NET Interview Prep" },
+  description: "Interview questions for .NET developers. From basic to advanced, in plain words.",
+  appleWebApp: { capable: true, title: ".NET Prep", statusBarStyle: "default" },
+};
+
+export const viewport: Viewport = { colorScheme: "light", themeColor: "#ffffff" };
+
+const PAGES = ["/", ...TOPICS.map((t) => `/${t.slug}`)];
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body>
+        <header className="site-header">
+          <div className="container header-row">
+            <Link href="/" className="brand">
+              <span className="brand-mark" aria-hidden>.N</span>
+              .NET Interview Prep
+            </Link>
+            <Pwa pages={PAGES} />
+          </div>
+        </header>
+        <main className="container">{children}</main>
+        <footer className="site-footer container">
+          <p>Practice a little every day. Say the answer out loud before you open it.</p>
+          <p><a href="https://github.com/lakshaykumar-dev/dev-interview-prep">Source on GitHub</a></p>
+        </footer>
+      </body>
+    </html>
+  );
+}
