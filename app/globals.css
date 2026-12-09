@@ -469,6 +469,29 @@ html:has(.reels-shell) { overflow: hidden; }
   color: #fff; font-weight: 600; cursor: pointer;
 }
 
+.reels-resume {
+  position: absolute; z-index: 4; top: calc(72px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 4px; padding: 5px 6px 5px 14px; border-radius: 999px;
+  background: var(--text); color: #fff; font-size: 0.85rem; box-shadow: var(--shadow); white-space: nowrap;
+  animation: fade-up 0.25s ease-out;
+}
+.reels-resume button { border: 0; background: rgba(255, 255, 255, 0.14); color: #fff; border-radius: 999px; padding: 4px 12px; cursor: pointer; font-size: 0.82rem; font-weight: 600; }
+.reels-resume button:hover { background: rgba(255, 255, 255, 0.24); }
+.reels-resume .reels-resume-x { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; background: transparent; }
+.sheet-restart {
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 8px; padding: 12px;
+  border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font-weight: 500; cursor: pointer;
+}
+.sheet-restart:hover:not(:disabled) { border-color: var(--border-strong); }
+.sheet-restart:disabled { opacity: 0.45; cursor: default; }
+.reel-end { content-visibility: visible; }
+.reel-end-card { align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 32px 24px !important; background: #fff; }
+.reel-end-card h2 { margin: 6px 0 0; font-size: 1.5rem; letter-spacing: -0.02em; }
+.reel-end-card p { margin: 0 0 8px; max-width: 360px; }
+.reel-end-card .sheet-done { max-width: 340px; margin-top: 4px; }
+.reel-end-card .btn { padding: 10px 16px; }
+.reel-end-icon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #dcfce7; color: var(--green); }
+
 /* Entry points */
 .reel-link {
   display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border); background: var(--surface);

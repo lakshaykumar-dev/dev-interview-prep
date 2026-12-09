@@ -25,6 +25,7 @@ const I = {
   filter: "M4 6h16M7 12h10M10 18h4",
   up: "m6 15 6-6 6 6",
   down: "m6 9 6 6 6-6",
+  restart: "M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5",
 };
 
 export default function Reels({ topics }: { topics: Topic[] }) {
@@ -39,6 +40,7 @@ export default function Reels({ topics }: { topics: Topic[] }) {
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
   const [current, setCurrent] = useState(0);
   const [toast, setToast] = useState("");
+  const [resumedAt, setResumedAt] = useState<number | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDialogElement>(null);
 
@@ -48,14 +50,30 @@ export default function Reels({ topics }: { topics: Topic[] }) {
   let cards = all.filter((c) => (topic === "all" || c.topic.slug === topic) && (level === "All" || c.level === level) && !hidden?.has(c.key));
   if (shuffleRank) cards = [...cards].sort((a, b) => shuffleRank.get(a.key)! - shuffleRank.get(b.key)!);
 
-  // Keep the url in step so a filtered reel can be shared or reopened
+  // Your place is saved per topic and level, as the question key, so it survives shuffle and hidden cards
+  const posKey = `reel-pos:${topic}:${level}`;
+
+  // On load and on every filter change: update the url and jump back to where you stopped
   useEffect(() => {
     const qs = new URLSearchParams();
     if (topic !== "all") qs.set("topic", topic);
     if (level !== "All") qs.set("level", level);
     history.replaceState(null, "", `/reels${qs.size ? `?${qs}` : ""}`);
-    scroller.current?.scrollTo({ top: 0 });
+
+    const s = scroller.current;
+    const at = Math.max(0, cards.findIndex((c) => c.key === localStorage.getItem(posKey)));
+    s?.scrollTo({ top: at * s.clientHeight });
+    requestAnimationFrame(() => setResumedAt(at > 0 ? at : null));
+    // cards is derived from exactly these filters
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [topic, level, shuffleRank, hidden]);
+
+  const startOver = () => {
+    localStorage.removeItem(posKey);
+    setResumedAt(null);
+    sheet.current?.close();
+    scroller.current?.scrollTo({ top: 0 });
+  };
 
   // Track which card fills the screen
   const cardCount = cards.length;
@@ -63,12 +81,17 @@ export default function Reels({ topics }: { topics: Topic[] }) {
     const root = scroller.current;
     if (!root) return;
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && setCurrent(Number((e.target as HTMLElement).dataset.i))),
+      (entries) => entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const { i, key } = (e.target as HTMLElement).dataset;
+        setCurrent(Number(i));
+        if (key) localStorage.setItem(posKey, key);
+      }),
       { root, threshold: 0.6 },
     );
     root.querySelectorAll(".reel").forEach((el) => io.observe(el));
     return () => io.disconnect();
-  }, [cardCount, topic, level, shuffleRank, hidden]);
+  }, [cardCount, posKey, shuffleRank, hidden]);
 
   const isOpen = (c: Card) => autoReveal || revealed.has(c.key);
   const reveal = (key: string) => setRevealed((r) => {
@@ -142,7 +165,7 @@ export default function Reels({ topics }: { topics: Topic[] }) {
           const open = isOpen(c);
           const done = learned.has(c.key);
           return (
-            <section key={c.key} className={open ? "reel open" : "reel"} data-i={i} style={{ "--topic": c.topic.color } as React.CSSProperties}>
+            <section key={c.key} className={open ? "reel open" : "reel"} data-i={i} data-key={c.key} style={{ "--topic": c.topic.color } as React.CSSProperties}>
               <div className="reel-card">
                 <div className="reel-meta">
                   <TopicMark mark={c.topic.mark} color={c.topic.color} size={28} />
@@ -196,7 +219,26 @@ export default function Reels({ topics }: { topics: Topic[] }) {
             </section>
           );
         })}
+        {cards.length > 0 && (
+          <section className="reel reel-end" data-i={cards.length - 1}>
+            <div className="reel-card reel-end-card">
+              <span className="reel-end-icon"><Icon d={I.check} size={28} /></span>
+              <h2>You reached the end</h2>
+              <p className="muted">{cards.length} {cards.length === 1 ? "question" : "questions"} in {topicTitle}{level !== "All" && `, ${level}`}. {learnedCount} learned so far.</p>
+              <button className="sheet-done" onClick={startOver}>Start from the first question</button>
+              <button className="btn" onClick={() => sheet.current?.showModal()}>Pick another topic or level</button>
+            </div>
+          </section>
+        )}
       </div>
+
+      {resumedAt !== null && current === resumedAt && (
+        <div className="reels-resume" role="status">
+          <span>Resumed at {resumedAt + 1} of {cards.length}</span>
+          <button onClick={startOver}>Start over</button>
+          <button className="reels-resume-x" onClick={() => setResumedAt(null)} aria-label="Dismiss"><Icon d={I.close} size={14} /></button>
+        </div>
+      )}
 
       <div className="reels-nav only-desktop">
         <button className="reels-icon-btn" onClick={() => go(-1)} disabled={current === 0} aria-label="Previous question"><Icon d={I.up} size={20} /></button>
@@ -237,6 +279,9 @@ export default function Reels({ topics }: { topics: Topic[] }) {
         </label>
         <button className="sheet-done" onClick={() => sheet.current?.close()}>
           Show {cards.length} {cards.length === 1 ? "question" : "questions"}
+        </button>
+        <button className="sheet-restart" onClick={startOver} disabled={current === 0}>
+          <Icon d={I.restart} size={16} /> Start from the first question
         </button>
       </dialog>
     </div>
