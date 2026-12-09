@@ -11,7 +11,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://dev-interview-prep-psi.vercel.app"),
+  metadataBase: new URL("https://interview-dotnet.vercel.app"),
   title: { default: ".NET Interview Prep", template: "%s | .NET Interview Prep" },
   description: "Interview questions for .NET developers. From basic to advanced, in plain words.",
   appleWebApp: { capable: true, title: ".NET Prep", statusBarStyle: "default" },
