@@ -5,6 +5,8 @@ import { LEVELS } from "@/lib/types";
 import { OpenSearchButton } from "./GlobalSearch";
 import TopicProgress from "./TopicProgress";
 import TopicMark from "./TopicMark";
+import BlurText from "@/components/reactbits/BlurText";
+import CountUp from "@/components/reactbits/CountUp";
 
 export default function Home() {
   const allKeys = TOPICS.flatMap((t) => t.questions.map((q) => `${t.slug}/${q.id}`));
@@ -12,8 +14,7 @@ export default function Home() {
   return (
     <>
       <section className="hero">
-        <p className="eyebrow">For .NET developers</p>
-        <h1>Get ready for your .NET interview</h1>
+        <BlurText as="h1" text="Get ready for your .NET interview" trigger="load" delay={70} blur={6} distance={12} direction="bottom" />
         <p className="hero-lead">Each topic goes from basic to advanced in plain words, so you understand the idea and not just the answer.</p>
         <OpenSearchButton className="hero-search">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
@@ -29,9 +30,9 @@ export default function Home() {
           </Link>
         </div>
         <div className="hero-stats">
-          <div><strong>{allKeys.length}</strong><span>questions</span></div>
-          <div><strong>{TOPICS.length}</strong><span>topics</span></div>
-          <div><strong>3</strong><span>levels</span></div>
+          <div><strong><CountUp to={allKeys.length} duration={1.2} trigger="load" /></strong><span>questions</span></div>
+          <div><strong><CountUp to={TOPICS.length} duration={1.2} trigger="load" /></strong><span>topics</span></div>
+          <div><strong><CountUp to={LEVELS.length} duration={1.2} trigger="load" /></strong><span>levels</span></div>
         </div>
         <div className="hero-progress">
           <p className="muted">Your progress on this device</p>
@@ -67,15 +68,6 @@ export default function Home() {
           </div>
         </section>
       ))}
-
-      <section className="how">
-        <h2>How to study here</h2>
-        <ol>
-          <li><strong>Read the question.</strong> Say your answer out loud before you open it.</li>
-          <li><strong>Check the short answer.</strong> That is the line you lead with in the interview.</li>
-          <li><strong>Mark it as learned.</strong> Then hide learned questions and focus on the rest.</li>
-        </ol>
-      </section>
     </>
   );
 }
