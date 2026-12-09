@@ -261,6 +261,129 @@ using VendorLogger = Vendor.Logging.Logger; // alias to avoid a clash`,
 }`,
   },
   {
+    id: "runtime-vs-sdk",
+    level: "Basic",
+    q: "What is the difference between the .NET runtime and the .NET SDK?",
+    a: [
+      "The runtime runs apps. The SDK builds them. A server only needs the runtime, and your dev machine needs the SDK.",
+      "The runtime holds the CLR and the base class library. It comes in three flavors. The plain .NET runtime runs console apps, the ASP.NET Core runtime adds the web stack, and the Windows Desktop runtime adds WinForms and WPF.",
+      "The SDK holds the compiler, MSBuild, NuGet, project templates and the dotnet command, plus a runtime so you can run what you build. SDK versions look like 10.0.100, and each SDK targets one runtime version and everything older.",
+      "The commands below list every SDK and runtime on a machine. A follow up asks what a self contained app needs. It needs neither, because it carries its own runtime.",
+    ],
+    code: `dotnet --list-sdks
+dotnet --list-runtimes
+
+# Microsoft.NETCore.App      10.0.0   console apps
+# Microsoft.AspNetCore.App   10.0.0   web apps
+# Microsoft.WindowsDesktop.App 10.0.0 WinForms and WPF`,
+  },
+  {
+    id: "dotnet-cli-basics",
+    level: "Basic",
+    q: "What is the .NET CLI, and how do you create and run a project with it?",
+    a: [
+      "The .NET CLI is the dotnet command. It creates, builds, runs, tests and publishes your projects from any terminal on any OS.",
+      "You start with dotnet new and a template name like console, webapi or classlib. Then dotnet run builds and starts the app, dotnet test runs your tests, and dotnet publish packs the app for a server.",
+      "Every IDE calls these same commands under the hood, so a build that works in the terminal works in Visual Studio, Rider and your CI pipeline too. That makes the CLI the tool to learn first.",
+      "Since .NET 10 you can even run a single C# file with dotnet run app.cs, with no project file. This is great for quick scripts and trying out an idea.",
+    ],
+    code: `dotnet new list               # see all templates
+dotnet new webapi -n Shop.Api # create a project
+cd Shop.Api
+dotnet run                    # build and start
+dotnet watch                  # restart on every save
+dotnet test                   # run tests
+dotnet publish -c Release     # ready to deploy`,
+  },
+  {
+    id: "csproj-file",
+    level: "Basic",
+    q: "What is a .csproj file, and what goes in it?",
+    a: [
+      "The .csproj file is the MSBuild file that tells the SDK how to build your project. It lists the target framework, the packages you use and the build settings.",
+      "Modern project files are short. The Sdk attribute at the top pulls in all the defaults, and every .cs file in the folder is included automatically, so you never list source files by hand.",
+      "You will touch a few parts often. TargetFramework picks the .NET version, Nullable and ImplicitUsings switch on language features, PackageReference adds NuGet packages and ProjectReference links another project in your solution.",
+      "To share settings across many projects, put them in a Directory.Build.props file at the root. Every project under that folder picks it up.",
+    ],
+    code: `<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Serilog.AspNetCore" Version="9.0.0" />
+    <ProjectReference Include="..\\Shop.Core\\Shop.Core.csproj" />
+  </ItemGroup>
+</Project>`,
+  },
+  {
+    id: "project-folder-structure",
+    level: "Basic",
+    q: "What does the folder structure of a typical .NET project look like?",
+    a: [
+      "A typical solution has a solution file at the root, a src folder for your projects and a tests folder for the test projects.",
+      "Inside a web project you find Program.cs where the app starts, appsettings.json for configuration, Properties/launchSettings.json for local run profiles and wwwroot for static files. Controllers, Services and Models are folders you choose, not rules the framework enforces.",
+      "The bin and obj folders hold build output and temporary files. Never commit them, and add them to .gitignore. Running dotnet new gitignore gives you a good one.",
+      "Newer SDKs create a .slnx solution file, which is plain XML and much easier to read and merge than the old .sln format.",
+    ],
+    code: `Shop.slnx
+Directory.Build.props
+src/
+  Shop.Api/
+    Program.cs
+    appsettings.json
+    Properties/launchSettings.json
+    wwwroot/
+  Shop.Core/
+tests/
+  Shop.Core.Tests/`,
+  },
+  {
+    id: "nuget-packages",
+    level: "Basic",
+    q: "What is NuGet, and how do you add and manage packages?",
+    a: [
+      "NuGet is the package manager for .NET. It downloads libraries from nuget.org, or from your company feed, and wires them into your project.",
+      "You add a package with dotnet add package or the NuGet window in your IDE. Both write a PackageReference into the .csproj, and dotnet restore downloads it plus everything it depends on.",
+      "Keep packages healthy with two checks. List outdated ones before you upgrade, and pay attention to the warnings restore shows when a package has a known security hole.",
+      "In a big solution, turn on central package management. You set every version once in Directory.Packages.props, so all projects use the same version of each package.",
+      "A nuget.config file next to your solution lists the feeds to use, which is how you add a private feed for internal packages.",
+    ],
+    code: `dotnet add package Dapper
+dotnet add package Dapper --version 2.1.66
+dotnet remove package Dapper
+dotnet list package --outdated
+dotnet list package --vulnerable
+
+<!-- Directory.Packages.props -->
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="Dapper" Version="2.1.66" />
+  </ItemGroup>
+</Project>`,
+  },
+  {
+    id: "create-class-library",
+    level: "Basic",
+    q: "How do you create a class library and use it from another project?",
+    a: [
+      "You create it with dotnet new classlib, then add a project reference from the app that needs it.",
+      "A class library builds to a DLL with no entry point. You put shared code there, like domain models, business rules or helpers, so several apps reuse it.",
+      "Only public types are visible to other projects. Keep helper types internal, so you can change them later without breaking anyone.",
+      "To share the library across solutions or teams, run dotnet pack to make a NuGet package and push it to a feed.",
+    ],
+    code: `dotnet new classlib -n Shop.Core -o src/Shop.Core
+dotnet sln add src/Shop.Core
+dotnet add src/Shop.Api reference src/Shop.Core
+
+dotnet pack src/Shop.Core -c Release`,
+  },
+  {
     id: "how-async-await-works",
     level: "Intermediate",
     q: "How does async and await work in C#?",
@@ -561,6 +684,66 @@ catch
     foreach (var ex in all.Exception!.InnerExceptions)
         logger.LogError(ex, "Fetch failed");
 }`,
+  },
+  {
+    id: "cross-platform-dotnet",
+    level: "Intermediate",
+    q: "How does the same .NET app run on Windows, Linux and macOS?",
+    a: [
+      "Your code compiles to IL, which does not care about the OS. Each OS gets its own runtime that turns that IL into native code, so the same DLL runs everywhere.",
+      "The base class library hides most OS differences. File access, networking, threads and crypto all call the right native API for you.",
+      "A few things still bite you. Linux file paths are case sensitive and use forward slashes, so build paths with Path.Combine. Windows only APIs like the registry or WinForms fail elsewhere, so guard them with OperatingSystem.IsWindows.",
+      "When you publish for one target, you pick a runtime identifier such as linux x64 or win x64. Most teams build on any OS and ship to Linux containers.",
+    ],
+    code: `var logs = Path.Combine(AppContext.BaseDirectory, "logs", "app.log");
+
+if (OperatingSystem.IsWindows())
+{
+    // Windows only code, like the event log
+}
+
+// publish for Linux from any machine
+// dotnet publish -c Release -r linux-x64`,
+  },
+  {
+    id: "manage-sdk-versions-global-json",
+    level: "Intermediate",
+    q: "How do you manage several .NET SDK versions on one machine, and what is global.json for?",
+    a: [
+      "SDKs install side by side, and the dotnet command uses the newest one unless a global.json file pins a version.",
+      "Put global.json at the root of your repo. Every dotnet command run inside that folder uses the SDK it names, so all developers and the CI server build with the same SDK.",
+      "The rollForward setting decides how strict the pin is. latestFeature is a good default. It accepts newer patches and feature bands of the same major version, but never jumps to a new major.",
+      "Do not mix this up with the target framework. global.json picks the tool that builds your code, while TargetFramework picks the runtime the app runs on. A newer SDK builds older targets without any trouble.",
+    ],
+    code: `dotnet --list-sdks
+dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature
+
+// global.json
+{
+  "sdk": {
+    "version": "10.0.100",
+    "rollForward": "latestFeature"
+  }
+}`,
+  },
+  {
+    id: "publishing-dotnet-apps",
+    level: "Intermediate",
+    q: "How do you publish a .NET app, and what is the difference between framework dependent and self contained?",
+    a: [
+      "dotnet publish compiles your app in Release mode and copies everything it needs to run into one folder that you deploy.",
+      "A framework dependent build is small and needs the right .NET runtime on the server. A self contained build carries its own runtime, so it runs on a bare machine, but it is much bigger and you must republish to get runtime security fixes.",
+      "Self contained builds need a target runtime identifier. You can also squeeze the output into a single file, trim unused code, or turn on ReadyToRun for faster startup.",
+      "For containers you often skip the Dockerfile. The SDK builds a container image straight from dotnet publish.",
+    ],
+    code: `# framework dependent, needs the runtime on the server
+dotnet publish -c Release
+
+# self contained single file for Linux
+dotnet publish -c Release -r linux-x64 --self-contained -p:PublishSingleFile=true
+
+# container image, no Dockerfile
+dotnet publish -c Release /t:PublishContainer`,
   },
   {
     id: "garbage-collector-generations",
