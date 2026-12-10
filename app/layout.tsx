@@ -48,10 +48,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <span className="author-avatar" aria-hidden="true">LK</span>
             <div className="author-bubble">
               <p className="author-name">Lakshay Kumar</p>
-              <p>Hi devs. I picked the questions you need to prepare for a .NET interview, and I simplified every answer myself so you can learn it fast and say it with confidence.</p>
-              <p>I am a .NET developer, and I built this site so you can prepare in one place. It is free, with no login and no ads. Each topic goes from basic to advanced, and every answer comes with the follow up questions an interviewer is likely to ask next.</p>
+              <p>Hi devs. I am Lakshay, a senior full stack developer at smartData Enterprises in Nagpur. I picked the questions you need to prepare for a .NET interview, and I simplified every answer myself so you can learn it fast and say it with confidence.</p>
+              <p>For over 3 years I have built healthcare web apps with .NET Core, Angular, React and SQL Server. I lead small teams, review code, mentor juniors and take part in hiring interviews at my company. So I know what interviewers look for, and I wrote these answers with that in mind. In 2024 smartData gave me its Best Engineer award for my work on Microsoft technologies.</p>
+              <p>This site is free, with no login and no ads. Each topic goes from basic to advanced, and every answer comes with the follow up questions an interviewer is likely to ask next.</p>
               <p>Practice a little every day and say the answer out loud before you open it. All the best for your interview.</p>
-              <p><a href="https://www.linkedin.com/in/lakshay-kumar-454264194/" target="_blank" rel="noopener noreferrer">Connect with me on LinkedIn</a></p>
+              <p className="author-links">
+                <a href="https://lakshaykumar-dev.github.io/resume/" target="_blank" rel="noopener noreferrer">Read more about me</a>
+                <a href="https://www.linkedin.com/in/lakshay-kumar-454264194/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a>
+              </p>
             </div>
           </div>
           <p className="author-credit">Developed by Lakshay Kumar</p>
