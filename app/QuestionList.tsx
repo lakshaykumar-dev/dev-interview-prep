@@ -1,5 +1,6 @@
 "use client";
 
+import AnswerExtras from "./AnswerExtras";
 import { useEffect, useRef, useState } from "react";
 import { LEVELS, type Level, type Question } from "@/lib/types";
 import { useLearned } from "@/lib/progress";
@@ -13,7 +14,7 @@ const LEVEL_INFO: Record<Level, string> = {
 };
 
 const matches = (q: Question, words: string[]) => {
-  const text = (q.q + " " + q.a.join(" ") + " " + (q.code ?? "")).toLowerCase();
+  const text = (q.q + " " + q.a.join(" ") + " " + (q.example ?? "") + " " + (q.followUps ?? []).map((f) => f.q + " " + f.a).join(" ") + " " + (q.code ?? "")).toLowerCase();
   return words.every((w) => text.includes(w));
 };
 
@@ -200,6 +201,7 @@ export default function QuestionList({ questions, topic, lang }: { questions: Qu
                             <pre translate="no"><code>{q.code.trim()}</code></pre>
                           </div>
                         )}
+                        <AnswerExtras q={q} />
                         <div className="answer-actions">
                           <button className={isLearned ? "learn-btn on" : "learn-btn"} aria-pressed={isLearned} onClick={() => toggle(key)}>
                             <Icon d={CHECK} size={14} />

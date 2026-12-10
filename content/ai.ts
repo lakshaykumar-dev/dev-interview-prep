@@ -10,6 +10,16 @@ const questions: Question[] = [
       "AI means any software that does tasks we link with human thinking. Machine learning means the software learns patterns from data instead of you writing every rule by hand. Deep learning uses large neural networks with many layers, and it powers modern image, speech, and language models.",
       "Think of three nested boxes. A spam filter built from hand written rules is AI. A spam filter trained on labeled emails is machine learning. ChatGPT style models are deep learning.",
     ],
+    followUps: [
+      {
+        q: "What is the difference between supervised and unsupervised learning?",
+        a: "Supervised learning trains on labeled examples, like emails marked spam or not spam. Unsupervised learning finds structure in data with no labels, like grouping customers by buying habits. LLMs mostly learn from raw text by predicting the next token, which is called self supervised learning.",
+      },
+      {
+        q: "Where does generative AI fit in?",
+        a: "Generative AI is deep learning that creates new content, like text, images or code. LLMs and image models are the best known examples. It sits inside the deep learning box.",
+      },
+    ],
   },
   {
     id: "what-is-an-llm",
@@ -19,6 +29,17 @@ const questions: Question[] = [
       "An LLM is a deep learning model trained on huge amounts of text to predict the next token in a sequence.",
       "That one simple job, predicting the next piece of text, gives the model the ability to answer questions, write code, summarize, and translate. It learns grammar, facts, and patterns because they help it predict better.",
       "Remember that an LLM does not look things up by default. It generates text that sounds likely. So it can write a confident answer that is wrong, and you need ways to ground it in real data.",
+    ],
+    example: "It works like the autocomplete on your phone, scaled up enormously. Your phone suggests the next word from your own typing, and an LLM does the same with patterns learned from billions of pages.",
+    followUps: [
+      {
+        q: "What is the difference between a base model and a chat model?",
+        a: "A base model only continues text. A chat or instruct model gets extra training on conversations and human feedback, so it follows instructions and answers questions. Apps almost always use the chat version.",
+      },
+      {
+        q: "Does the model learn from my conversations?",
+        a: "Not during the call. The model's weights are fixed, and it only knows what is in the current prompt. Whether a provider may train on your data depends on its terms, and business APIs like Azure OpenAI do not train on your data by default.",
+      },
     ],
   },
   {
@@ -30,6 +51,17 @@ const questions: Question[] = [
       "In English, one token is roughly four characters, so 100 tokens is about 75 words. Models count everything in tokens. Your prompt, the chat history, the documents you attach, and the reply all use tokens.",
       "Tokens matter for two reasons. Providers bill you per token, and every model has a token limit. If you send a huge prompt, you pay more and you leave less room for the answer.",
     ],
+    example: "The word 'unbelievable' might split into 'un', 'believ' and 'able'. Each piece is one token, so one word can cost you three.",
+    followUps: [
+      {
+        q: "How do you count tokens in .NET before you send a request?",
+        a: "Use the Microsoft.ML.Tokenizers library, which includes the tokenizers OpenAI models use. Count the prompt before sending and trim it if it goes over your budget. The response also reports exact input and output token counts in its usage data.",
+      },
+      {
+        q: "Why do some languages cost more tokens?",
+        a: "Tokenizers learn mostly from English text, so English words map to fewer tokens. Languages like Hindi or Japanese often need several tokens per word. The same message can cost noticeably more.",
+      },
+    ],
   },
   {
     id: "what-is-a-context-window",
@@ -39,6 +71,17 @@ const questions: Question[] = [
       "The context window is the maximum number of tokens the model can see at once, input and output combined.",
       "Think of it as the model's short term memory. Anything outside the window does not exist for the model. In a long chat, your app has to drop or summarize old messages once you hit the limit.",
       "Modern models offer windows from 128K to over a million tokens. Bigger is not always better though. Long prompts cost more, run slower, and models often pay less attention to facts buried in the middle.",
+    ],
+    example: "Say a support chat runs for two hours. Once it passes the window, the model no longer sees the customer's first message, unless your app kept a summary of it.",
+    followUps: [
+      {
+        q: "How do you handle a chat that grows beyond the window?",
+        a: "Keep the system message and the latest turns, and drop or summarize the oldest ones. You can also store old messages and pull back only the relevant ones with search, like RAG over the chat history. Always leave room for the answer.",
+      },
+      {
+        q: "If the window holds a million tokens, why not send all your documents every time?",
+        a: "You pay for every token on every call, and responses get slower. Accuracy also drops when the key fact sits deep inside a huge prompt. RAG sends only the few chunks that matter, which is cheaper and often more accurate.",
+      },
     ],
   },
   {
@@ -58,6 +101,16 @@ const questions: Question[] = [
 
 ChatResponse reply = await chatClient.GetResponseAsync(messages);
 Console.WriteLine(reply.Text);`,
+    followUps: [
+      {
+        q: "Why should user input stay out of the system message?",
+        a: "The model gives the system message the most weight. If you paste user text into it, the user can rewrite your rules. Keep your rules fixed in the system message and send user text as a user message.",
+      },
+      {
+        q: "Does the model remember earlier messages on its own?",
+        a: "No. Chat completion APIs are stateless, so you send the whole conversation, including earlier assistant replies, with every call. That is why long chats cost more with each turn. Some newer APIs can store the conversation on the server, but those tokens still count.",
+      },
+    ],
   },
   {
     id: "what-is-temperature",
@@ -75,6 +128,17 @@ Console.WriteLine(reply.Text);`,
 };
 
 var reply = await chatClient.GetResponseAsync("Extract the invoice total.", options);`,
+    example: "Think of a music playlist. At temperature 0 it plays your top song every time, and at 1 it shuffles in songs you rarely hear.",
+    followUps: [
+      {
+        q: "What is top p, and do you change it together with temperature?",
+        a: "Top p limits the model to the smallest set of tokens whose probabilities add up to p, like 0.9. It is another way to control randomness. Providers usually advise changing temperature or top p, not both.",
+      },
+      {
+        q: "Why can answers still differ at temperature 0?",
+        a: "GPUs add numbers in parallel, and the order can change slightly between runs, which changes tiny rounding results. Your request also gets batched with others. A tiny difference can flip a close choice between two tokens, and the rest of the answer follows that choice.",
+      },
+    ],
   },
   {
     id: "what-is-a-hallucination",
@@ -84,6 +148,16 @@ var reply = await chatClient.GetResponseAsync("Extract the invoice total.", opti
       "A hallucination is when the model gives an answer that sounds right but is false or made up.",
       "It happens because the model predicts likely text. It does not check facts. Ask it about a NuGet package that does not exist, and it can invent a name, a version, and sample code.",
       "You reduce hallucinations by giving the model real data through RAG, telling it to say \"I don't know\" when the answer is missing, asking for sources, and checking outputs in code where you can.",
+    ],
+    followUps: [
+      {
+        q: "How can you catch hallucinations automatically?",
+        a: "Check the answer against the sources you passed in, often with a second model that scores groundedness. For facts you can verify in code, like an order number or a package name, look them up. You can also ask the model to quote its source text and check that the quote really exists.",
+      },
+      {
+        q: "Does a lower temperature stop hallucinations?",
+        a: "No. It makes answers more repeatable, but a model can be repeatably wrong. Grounding with real data and checking outputs does far more.",
+      },
     ],
   },
   {
@@ -104,6 +178,16 @@ User: The export button throws a 500 error.
 Assistant: Bug
 
 User: How do I reset my password?`,
+    followUps: [
+      {
+        q: "What is chain of thought prompting?",
+        a: "You ask the model to work through the problem step by step before it answers. It helps with math and logic that needs several steps. Newer reasoning models do this internally, so with them you just give clear context and ask for the final answer.",
+      },
+      {
+        q: "How do you pick good few shot examples?",
+        a: "Cover the tricky cases, not only the easy ones, and format each example exactly like the output you want. Mix the labels so the model does not just copy the most common one. Keep them short, since they cost tokens on every call.",
+      },
+    ],
   },
   {
     id: "call-llm-from-dotnet",
@@ -128,6 +212,16 @@ var app = builder.Build();
 app.MapGet("/ask", async (IChatClient ai, string q) =>
     (await ai.GetResponseAsync(q)).Text);
 app.Run();`,
+    followUps: [
+      {
+        q: "How do you handle rate limits and temporary errors?",
+        a: "The OpenAI and Azure SDKs already retry some errors, like 429 Too Many Requests, with backoff. For more control, add a resilience pipeline with Polly or Microsoft.Extensions.Http.Resilience. Also set a timeout so one slow call does not hang your request.",
+      },
+      {
+        q: "How would you switch to a local model for development?",
+        a: "Register a different IChatClient, like one for Ollama, based on the environment. Your endpoints and services still ask for IChatClient, so nothing else changes. The same trick lets you register a fake client in unit tests.",
+      },
+    ],
   },
   {
     id: "what-are-embeddings",
@@ -147,6 +241,16 @@ var b = await generator.GenerateVectorAsync("I forgot my login");
 
 float score = TensorPrimitives.CosineSimilarity(a.Span, b.Span);
 Console.WriteLine(score); // close to 1 means similar meaning`,
+    followUps: [
+      {
+        q: "How many dimensions should an embedding have?",
+        a: "More dimensions can capture finer meaning, but they cost more storage and slow down search. Common models produce 768 to 3072 numbers. OpenAI's third generation embedding models let you ask for fewer dimensions with little loss in quality.",
+      },
+      {
+        q: "What happens if you switch embedding models later?",
+        a: "You must embed all your stored data again with the new model. Vectors from two models live in different spaces, so comparing them gives nonsense. Store the model name next to each vector and plan a background job that rebuilds the index.",
+      },
+    ],
   },
   {
     id: "what-is-a-vector-database",
@@ -171,6 +275,17 @@ CREATE INDEX ON docs USING hnsw (embedding vector_cosine_ops);
 SELECT content FROM docs
 ORDER BY embedding <=> $1
 LIMIT 5;`,
+    example: "Think of a music app that finds songs that feel like the one playing. It does not match titles, it finds the closest points on a map of meaning, and a vector database does the same for text.",
+    followUps: [
+      {
+        q: "What do you give up with approximate search?",
+        a: "Approximate indexes like HNSW skip most vectors to answer fast, so now and then they miss a true nearest neighbor. You tune settings to trade speed and memory for recall, which is the share of true matches you find. For a few thousand vectors, an exact scan is fast enough and never misses.",
+      },
+      {
+        q: "How do you combine vector search with filters and keywords?",
+        a: "Store metadata like tenant id or date and filter on it in the same query. Hybrid search runs keyword search and vector search together and merges the results. Azure AI Search supports this out of the box, and it often beats either method alone, especially for product codes and names.",
+      },
+    ],
   },
   {
     id: "what-is-rag",
@@ -191,6 +306,16 @@ var reply = await chat.GetResponseAsync(
     new(ChatRole.System, "Answer only from the context. If missing, say you don't know."),
     new(ChatRole.User, $"Context:\\n{context}\\n\\nQuestion: {question}")
 ]);`,
+    followUps: [
+      {
+        q: "How do you improve RAG when it finds the wrong chunks?",
+        a: "Measure retrieval on its own first, with a set of test questions and the chunks they should find. Then try hybrid search, better chunking, a reranker that rescores the top results, or rewriting the user question before you search. Most RAG quality problems are retrieval problems, not model problems.",
+      },
+      {
+        q: "How do you stop users from seeing documents they are not allowed to see?",
+        a: "Store access info, like the allowed groups, with each chunk and filter by the current user in the search query. Never rely on the prompt to hide data, because anything that reaches the model can leak into the answer. Do this security trimming before results go into the prompt.",
+      },
+    ],
   },
   {
     id: "chunking-strategies",
@@ -201,6 +326,17 @@ var reply = await chat.GetResponseAsync(
       "Chunks that are too big mix many topics, so search matches get vague and you waste tokens. Chunks that are too small lose context, so a sentence like \"this limit is 30 days\" no longer says which limit.",
       "Split on natural boundaries like headings and paragraphs instead of fixed character counts. Store metadata with each chunk, like title, URL, and date, so you can filter results and show sources to the user.",
     ],
+    example: "Say you index a 40 page HR handbook. Splitting by section heading keeps 'Annual leave' and its rules together, while a blind split every 1000 characters might cut the leave rules in half.",
+    followUps: [
+      {
+        q: "Why add overlap between chunks?",
+        a: "A key sentence can sit right at a boundary. Repeating 10 to 20 percent of the text at the start of the next chunk keeps that sentence whole in at least one chunk. Too much overlap wastes storage and returns near duplicate results.",
+      },
+      {
+        q: "How do you chunk tables or code?",
+        a: "Keep each table or code block whole when it fits, and repeat the table header in every piece when it does not. Split code by class or method, not by line count. Add the file name or heading path to each chunk so it still makes sense on its own.",
+      },
+    ],
   },
   {
     id: "fine-tuning-vs-rag",
@@ -210,6 +346,17 @@ var reply = await chat.GetResponseAsync(
       "Use RAG to give the model knowledge, and use fine tuning to change the model's behavior or style.",
       "Fine tuning trains the model further on your examples. It is good for a fixed output format, a company tone, or a narrow task done millions of times. It is bad for facts that change, because you must retrain every time the data changes.",
       "RAG updates the moment you update your data, and it can show sources. In interviews, say you start with prompting, add RAG for knowledge, and reach for fine tuning only when those two cannot hit your quality or cost targets.",
+    ],
+    example: "RAG is like giving a new hire access to the company wiki. Fine tuning is like sending them on a course to learn the company writing style.",
+    followUps: [
+      {
+        q: "Can you combine fine tuning and RAG?",
+        a: "Yes. A fine tuned model can learn your format and tone while RAG still feeds it current facts. You can also fine tune a small model to match a big one on a single task, which cuts cost. Do it only after you measure that prompting plus RAG falls short.",
+      },
+      {
+        q: "What data do you need for fine tuning?",
+        a: "You need pairs of example inputs and ideal outputs, usually hundreds to thousands of clean examples. Quality beats quantity, because the model copies mistakes too. Keep a separate test set to prove the tuned model actually does better.",
+      },
     ],
   },
   {
@@ -235,6 +382,16 @@ var options = new ChatOptions
 };
 
 var reply = await client.GetResponseAsync("Where is order 42?", options);`,
+    followUps: [
+      {
+        q: "What if the model calls a tool with bad arguments?",
+        a: "Validate them like any API input and send a clear error message back to the model instead of crashing. The model usually reads the error and retries with fixed arguments. Cap the number of rounds so a confused model cannot loop forever.",
+      },
+      {
+        q: "Can the model call several tools at once?",
+        a: "Yes. Most current models support parallel tool calls, like checking stock and price in one turn. The function invocation middleware in Microsoft.Extensions.AI runs each call and sends all the results back. Make sure your tools are safe to run at the same time.",
+      },
+    ],
   },
   {
     id: "structured-output",
@@ -253,6 +410,16 @@ ChatResponse<Invoice> result =
 
 Invoice invoice = result.Result;
 Console.WriteLine(invoice.Total);`,
+    followUps: [
+      {
+        q: "What if the text does not contain the data you asked for?",
+        a: "Design the schema for that case, with nullable fields or a flag like found. Without it, the model may invent values to fill required fields. Check for refusals and missing data before you save anything.",
+      },
+      {
+        q: "Do all models support structured output?",
+        a: "No. Current OpenAI and Azure OpenAI models support JSON schema output, but some older or local models only offer plain JSON mode or nothing. With those, describe the schema in the prompt and validate the result yourself. Test with the exact model you deploy.",
+      },
+    ],
   },
   {
     id: "semantic-kernel-vs-extensions-ai",
@@ -262,6 +429,17 @@ Console.WriteLine(invoice.Total);`,
       "Microsoft.Extensions.AI gives you the basic building blocks, Semantic Kernel adds plugins and orchestration on top, and Microsoft Agent Framework is the newer home for building agents.",
       "Microsoft.Extensions.AI defines IChatClient and IEmbeddingGenerator, plus middleware for logging, caching, and tool calls. Semantic Kernel builds on those and adds plugins, prompt templates, and vector store connectors. Microsoft Agent Framework joins ideas from Semantic Kernel and AutoGen into one framework for single agents and multi agent workflows.",
       "For a simple chat or RAG feature, Microsoft.Extensions.AI is usually enough. Pick Agent Framework when you need agents that plan, call many tools, and hand work to each other.",
+    ],
+    example: "Think of Microsoft.Extensions.AI as the power sockets in a house, Semantic Kernel as the appliances that plug into them, and Agent Framework as the smart home system that runs the appliances together.",
+    followUps: [
+      {
+        q: "Is Semantic Kernel going away?",
+        a: "Microsoft presents Agent Framework as the next step after Semantic Kernel and AutoGen and publishes migration guides. Semantic Kernel still gets support and fixes, so existing apps keep working. For new agent projects, start with Agent Framework.",
+      },
+      {
+        q: "Why put middleware like logging or caching on IChatClient?",
+        a: "The pipeline wraps the client the same way ASP.NET Core middleware wraps a request. You add logging, caching, telemetry or tool calling once, and every call goes through it. Your business code does not change.",
+      },
     ],
   },
   {
@@ -282,6 +460,17 @@ Console.WriteLine(invoice.Total);`,
     }
     return TypedResults.ServerSentEvents(Stream());
 });`,
+    example: "It is like a video that starts playing while it still downloads, instead of making you wait for the whole file.",
+    followUps: [
+      {
+        q: "Why server sent events instead of WebSockets or SignalR?",
+        a: "SSE is one way, server to client, which is exactly what a streamed reply needs. It runs over plain HTTP and passes through most proxies, and the browser EventSource API reconnects on its own. Pick SignalR when you need two way messages, like live collaboration.",
+      },
+      {
+        q: "How do you show a streamed answer safely in the browser?",
+        a: "Append it as plain text, or render the Markdown with a library that sanitizes HTML. Never insert raw model output as HTML, because injected content could run scripts. Also handle a stream that stops halfway with an error message and a retry button.",
+      },
+    ],
   },
   {
     id: "what-is-an-ai-agent",
@@ -299,6 +488,21 @@ Console.WriteLine(invoice.Total);`,
         history.add(result)
     else:
         return response.text`,
+    example: "A chatbot is like asking a colleague a quick question. An agent is like handing them a ticket, and they open the code, run the tests, try a fix and come back when it is done.",
+    followUps: [
+      {
+        q: "How do you stop an agent from looping or running up a huge bill?",
+        a: "Set hard caps on steps, tokens and time per run, and stop when it hits any of them. Detect the same tool call repeating with the same arguments. Log cost per run and alert when a run goes far above normal.",
+      },
+      {
+        q: "When should you not use an agent?",
+        a: "When the steps are known in advance, a fixed workflow in code is cheaper, faster and easier to test. Use an agent only when the path really depends on what it finds along the way. Many so called agent features work better as one LLM call plus normal code.",
+      },
+      {
+        q: "What is a multi agent system?",
+        a: "Several agents with narrow roles, like a planner, a coder and a reviewer, pass work between them. It can raise quality on large tasks, but it adds cost, latency and new ways to fail. Start with one agent and split only when one prompt cannot handle the job.",
+      },
+    ],
   },
   {
     id: "what-is-mcp",
@@ -321,6 +525,16 @@ public static class OrderTools
     public static Task<Order?> GetOrder(OrdersDb db, int id) =>
         db.Orders.FindAsync(id).AsTask();
 }`,
+    followUps: [
+      {
+        q: "How is MCP different from function calling?",
+        a: "Function calling is how a model asks your app to run a tool. MCP is how your app discovers and connects to tools that live in other processes or services. An MCP client lists the server's tools and hands them to the model as function definitions, so the two work together.",
+      },
+      {
+        q: "How do MCP clients and servers talk to each other?",
+        a: "Local servers usually run as a child process and talk over standard input and output. Remote servers use the Streamable HTTP transport, and the spec defines OAuth based authorization for them. The code above uses the HTTP transport in ASP.NET Core.",
+      },
+    ],
   },
   {
     id: "prompt-injection-and-guardrails",
@@ -330,6 +544,16 @@ public static class OrderTools
       "Prompt injection is when untrusted text tricks the model into ignoring your instructions and following the attacker's instead.",
       "Direct injection is a user typing \"ignore previous instructions\". Indirect injection is sneakier. A web page, email, or PDF your RAG pulls in contains hidden instructions, and the model obeys them, maybe calling a tool to leak data.",
       "No prompt fully stops it, so you design for it. Keep user content separate from instructions, limit what tools can do, check permissions in code, require approval for risky actions, filter inputs and outputs with services like Azure AI Content Safety, and never put secrets in the prompt.",
+    ],
+    followUps: [
+      {
+        q: "Can a classifier detect injection for you?",
+        a: "It helps as one layer. Prompt Shields in Azure AI Content Safety flags many known attack patterns. New attacks still slip through, so you keep limiting what tools can do and checking permissions in code.",
+      },
+      {
+        q: "How do you protect an agent that reads emails or web pages?",
+        a: "Treat everything it reads as data, never as instructions. Do not give that same agent tools that send data out, or require human approval for them. Splitting reading and acting into separate steps with different permissions limits the damage.",
+      },
     ],
   },
   {
@@ -350,6 +574,17 @@ EvaluationResult result = await evaluator.EvaluateAsync(
 
 var relevance = result.Get<NumericMetric>(RelevanceEvaluator.RelevanceMetricName);
 Assert.True(relevance.Value >= 4);`,
+    example: "Think of it like grading essays. You cannot check for one exact sentence, so you score each answer against a rubric like 'stays on topic' and 'uses only the given facts'.",
+    followUps: [
+      {
+        q: "How do you know you can trust an LLM judge?",
+        a: "Compare its scores with human ratings on a sample first, and repeat that check now and then. Give the judge a clear rubric with a numeric scale and examples. Use a strong model as the judge, and avoid letting a model grade only its own output.",
+      },
+      {
+        q: "Where do your first test questions come from?",
+        a: "Write 30 to 50 realistic questions with people who know the domain, including tricky and out of scope ones. An LLM can draft more, which you then review by hand. Once real users arrive, real failures become your best test cases.",
+      },
+    ],
   },
   {
     id: "cost-and-latency",
@@ -367,6 +602,17 @@ Assert.True(relevance.Value >= 4);`,
     .UseDistributedCache(cache)
     .UseOpenTelemetry()
     .Build();`,
+    example: "A support bot can send simple 'reset my password' questions to a small model for a fraction of a cent, and pass only the rare complex billing dispute to a large model.",
+    followUps: [
+      {
+        q: "How does prompt caching work, and what breaks it?",
+        a: "The provider keeps the processed start of your prompt and reuses it when the next request begins with exactly the same tokens, which cuts cost and wait time. Any change near the start, like a timestamp in the system message, breaks the match. So put fixed instructions and documents first and the changing parts last.",
+      },
+      {
+        q: "How do you cache answers for questions worded differently?",
+        a: "Use a semantic cache. Embed the question, look for a stored question with a very close vector, and return its answer when the score passes a threshold. Pick the threshold carefully, because two similar questions can still need different answers.",
+      },
+    ],
   },
   {
     id: "responsible-ai",
@@ -376,6 +622,17 @@ Assert.True(relevance.Value >= 4);`,
       "Responsible AI means you build AI features that are fair, safe, private, transparent, and accountable.",
       "In practice, you tell users when they talk to AI. You keep personal data out of prompts unless you need it, and you check your provider's data retention policy. You test for biased or harmful outputs, and you keep a human in the loop for decisions that affect people, like hiring or loans.",
       "Microsoft's Responsible AI Standard is a good reference for interviews. Mention concrete steps you took, like content filters, audit logs, a feedback button, and an easy way for users to reach a human.",
+    ],
+    example: "Say you build a CV screening helper. You test whether its scores change when you swap only the candidate's name or gender, and a recruiter always makes the final call.",
+    followUps: [
+      {
+        q: "How do you keep personal data out of prompts?",
+        a: "Send only the fields the task needs, and mask names, emails and ID numbers before the call when you can. Check the provider's data retention and the region your resource runs in. Treat prompt logs with the same care as any other personal data.",
+      },
+      {
+        q: "What laws should you know about?",
+        a: "The EU AI Act sorts AI systems by risk and puts strict duties on high risk uses like hiring and credit scoring. GDPR still applies to any personal data you send to a model. You do not need legal detail, but show you know these rules exist and when to bring in your legal team.",
+      },
     ],
   },
 ];

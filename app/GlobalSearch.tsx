@@ -68,7 +68,7 @@ export default function GlobalSearch({ topics }: { topics: Meta[] }) {
     for (const topic of topics) {
       for (const q of data[topic.slug] ?? []) {
         const title = q.q.toLowerCase();
-        const body = q.a.join(" ").toLowerCase();
+        const body = (q.a.join(" ") + " " + (q.example ?? "") + " " + (q.followUps ?? []).map((f) => f.q + " " + f.a).join(" ")).toLowerCase();
         if (!words.every((w) => title.includes(w) || body.includes(w))) continue;
         // Whole word title matches beat partial ones, so "await" ranks "async and await" above "ConfigureAwait"
         const score = words.reduce(

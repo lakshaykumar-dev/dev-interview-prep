@@ -10,6 +10,11 @@ const questions: Question[] = [
       "The Gang of Four book from 1994 lists 23 patterns in three groups. Creational patterns control how objects get created, like Singleton, Factory Method, Abstract Factory, Builder and Prototype. Structural patterns control how objects fit together, like Adapter, Decorator, Facade, Proxy and Composite. Behavioral patterns control how objects talk and share work, like Strategy, Observer, Command, State, Template Method, Chain of Responsibility and Mediator.",
       "In modern .NET you use many of them without writing them by hand. The DI container is a factory, middleware is a chain of responsibility, events are observers and LINQ is full of iterators. Knowing the names helps you read the framework and explain your own design in one word.",
     ],
+    example: "Patterns work like chess openings. Saying Sicilian Defence tells another player a whole sequence of moves, and saying Decorator tells a teammate how your classes wrap each other.",
+    followUps: [
+      { q: "Which patterns do you use most in your own code?", a: "Give two or three with real examples, not a list of all 23. Strategy for swapping rules, Decorator for caching or retries around a service, and Adapter around a vendor SDK are common honest answers. Say what problem each one solved in your project." },
+      { q: "Do design patterns still matter with modern C# features?", a: "Yes, but many of them shrink. Lambdas and delegates replace small Strategy and Command classes, records turn Prototype into a with expression, and the DI container handles Singleton and many factories. The ideas stay, the ceremony goes." },
+    ],
   },
   {
     id: "singleton-pattern-thread-safe",
@@ -17,7 +22,7 @@ const questions: Question[] = [
     q: "How do you write a thread safe Singleton in C#, and why does DI usually replace it?",
     a: [
       "A Singleton guarantees one instance of a class for the whole process and gives you one global way to reach it. The classic version has a private constructor and a static property that returns the shared instance.",
-      "Use Lazy<T> to make it thread safe. Its default mode runs the factory exactly once, even when many threads ask at the same moment, and it delays creation until the first call. You get no locks to get wrong and no double checked locking puzzles.",
+      "Use Lazy<T> to make it thread safe. Its default mode runs the factory exactly once, even when many threads ask at the same moment, and it waits to create the object until the first call. You get no locks to get wrong and no double checked locking puzzles.",
       "In ASP.NET Core you rarely write this pattern. Register the class with AddSingleton and the container keeps one instance for you. Your classes then receive it through the constructor, so you can swap it for a fake in tests, which a static Instance property never lets you do.",
     ],
     code: `public sealed class IdGenerator
@@ -46,6 +51,10 @@ public sealed class OrderService(IIdSource ids)
 {
     public long NewOrderNumber() => ids.Next();
 }`,
+    followUps: [
+      { q: "What goes wrong if a singleton depends on a scoped service?", a: "The singleton grabs the first scoped instance and keeps it forever, which is called a captive dependency. With a DbContext that means one context shared by every request, and a DbContext is not thread safe. ASP.NET Core catches this at startup in development through scope validation. Inject IServiceScopeFactory and create a scope when you need the scoped service." },
+      { q: "Is a static class the same as a singleton?", a: "No. A static class cannot implement an interface, cannot be passed as a parameter and cannot be swapped in tests. A singleton is a real object, so it can do all three. Use a static class only for pure helpers with no state, like math functions." },
+    ],
   },
   {
     id: "factory-method-pattern",
@@ -83,6 +92,10 @@ public sealed class ExcelExporter : ReportExporter
 {
     protected override IReportWriter CreateWriter() => new ExcelWriter();
 }`,
+    followUps: [
+      { q: "Would you use Factory Method or just inject the writer through DI?", a: "In most modern .NET code, inject it. Register a keyed service or a Func that creates the writer, and the exporter needs no subclasses at all. Factory Method still fits when a base class must own the steps and subclasses differ only in what they create, like in a framework or a library." },
+      { q: "How do you test a class that uses Factory Method?", a: "Write a small test subclass that overrides the create method and returns a fake product. Then call the public method and check what the fake received. If test subclasses get painful, take that as a sign to switch to constructor injection." },
+    ],
   },
   {
     id: "builder-pattern",
@@ -118,13 +131,18 @@ var email = new EmailBuilder()
     .Subject("Your order shipped")
     .Body("It arrives on Friday.")
     .Build();`,
+    example: "Ordering a custom sandwich is a builder. You pick the bread, then fillings, then sauce, and the shop only hands it over when you say done, and refuses if you forgot the bread.",
+    followUps: [
+      { q: "When is a builder better than an object initializer with required members?", a: "An initializer sets properties in one go, and the compiler forces the required ones. A builder can add items one at a time, apply defaults, and check rules that span several fields before it creates the object. It also lets the final object stay fully immutable." },
+      { q: "Where would you use a builder in tests?", a: "Test data builders are a great fit. An OrderBuilder starts with valid defaults, and each test changes only what matters, like the status. Tests stay short and do not break when you add a new required field, because only the builder changes." },
+    ],
   },
   {
     id: "adapter-pattern",
     level: "Basic",
     q: "What is the Adapter pattern?",
     a: [
-      "Adapter wraps a class with the wrong interface so it fits the interface your code expects. Think of a travel plug. The socket and the device stay the same, and the adapter sits between them.",
+      "Adapter wraps a class with the wrong interface so it fits the interface your code expects.",
       "You use it most with third party SDKs and legacy code. Your application talks to IPaymentGateway, and a small adapter class translates each call into whatever the vendor SDK wants, like cents instead of decimals or error codes instead of booleans.",
       "This also protects you from the vendor. When you switch providers, you write a new adapter and the rest of the code never notices.",
     ],
@@ -147,6 +165,11 @@ public sealed class LegacyPayAdapter(LegacyPayClient client) : IPaymentGateway
         return Task.FromResult(code == 0);
     }
 }`,
+    example: "Think of a travel plug. The wall socket and your laptop charger stay the same, and the adapter sits between them.",
+    followUps: [
+      { q: "How is Adapter different from Facade?", a: "An Adapter converts one interface into another that callers already expect, usually one class behind one interface. A Facade creates a new, simpler interface over several classes. Adapter is about fitting, Facade is about simplifying." },
+      { q: "How do you test an adapter?", a: "Unit test the translation logic, like decimals to cents and error codes to booleans, with the vendor client wrapped or faked. Then run a few integration tests against the vendor sandbox to confirm the real SDK behaves as you assumed. The rest of your app tests against the interface with a fake." },
+    ],
   },
   {
     id: "facade-pattern",
@@ -178,6 +201,11 @@ public sealed class LegacyPayAdapter(LegacyPayClient client) : IPaymentGateway
         return true;
     }
 }`,
+    example: "A hotel concierge is a facade. You ask for dinner and a taxi, and the concierge calls the restaurant and the cab company so you never deal with them.",
+    followUps: [
+      { q: "How do you handle a failure halfway through a facade's steps?", a: "Undo what already happened, like the example that releases the inventory when payment fails. Across services you cannot use one database transaction, so this becomes a saga with an undo step for each action. Publish events through an outbox so a crash does not lose a step." },
+      { q: "Does a facade make testing easier or harder?", a: "Easier for callers, because they fake one facade instead of five services. The facade itself needs tests that fake each dependency and check the order of calls and the undo path. Keep it thin so those tests stay small." },
+    ],
   },
   {
     id: "null-object-pattern",
@@ -206,6 +234,11 @@ public sealed class NoDiscount : IDiscount
 
 IDiscount discount = coupon is null ? NoDiscount.Instance : new PercentDiscount(coupon.Percent);
 var total = discount.Apply(subtotal); // no null check anywhere`,
+    example: "A muted microphone in a video call works like a null object. The app still treats it like any microphone, it just sends silence, so nothing else has to check whether you have one.",
+    followUps: [
+      { q: "How does Null Object relate to nullable reference types in C#?", a: "Nullable reference types make the compiler warn you where a value can be null. Null Object removes the null in the first place by giving a safe stand in. Use both, mark truly optional values as nullable, and use a null object where doing nothing is the right behavior." },
+      { q: "How would you register a null object in DI?", a: "Register it as the default implementation, for example AddSingleton with NoDiscount, and replace it with the real one when the feature is turned on. NullLogger works the same way in tests, where you pass it instead of building a logging setup." },
+    ],
   },
   {
     id: "observer-pattern-events-iobservable",
@@ -238,6 +271,11 @@ EventHandler<OrderPlacedEventArgs> sendEmail = (_, e) => Console.WriteLine($"Ema
 orders.OrderPlaced += sendEmail;
 orders.Place(Guid.NewGuid());
 orders.OrderPlaced -= sendEmail; // detach to avoid leaks`,
+    example: "A YouTube channel is a subject. Subscribers get notified of each new video, and the creator never needs to know who they are.",
+    followUps: [
+      { q: "What happens if one event handler throws?", a: "An event calls its handlers one by one on the same thread, so an exception stops the rest from running and bubbles up to the publisher. If handlers must not affect each other, loop over GetInvocationList and wrap each call in a try catch. For important side effects, use a queue or an outbox instead of in process events." },
+      { q: "How does the Observer pattern show up in Angular and React?", a: "Angular uses RxJS observables everywhere, like HttpClient results and form valueChanges, and newer code uses signals for state. React has no built in observable, so you lift state up, use context, or subscribe inside a useEffect and unsubscribe in its cleanup. In both, forgetting to unsubscribe leaks memory just like a C# event." },
+    ],
   },
   {
     id: "abstract-factory-pattern",
@@ -270,6 +308,10 @@ if (builder.Configuration["Cloud"] == "Aws")
     builder.Services.AddSingleton<ICloudFactory, AwsFactory>();
 else
     builder.Services.AddSingleton<ICloudFactory, AzureFactory>();`,
+    followUps: [
+      { q: "What is the downside of Abstract Factory?", a: "Adding a new product type means changing the factory interface and every concrete factory. With two clouds that is fine, with ten it hurts. It is also a layer you do not need if you only ever run on one provider." },
+      { q: "How would you test code that depends on ICloudFactory?", a: "Inject a fake factory that returns in memory versions of the blob store and the queue, so tests run with no cloud account. Then add a few integration tests per real factory, for example with Azurite for Azure Storage or LocalStack for AWS." },
+    ],
   },
   {
     id: "prototype-pattern-records",
@@ -291,6 +333,11 @@ var sam = template with { Name = "Sam" };
 // Copy the mutable member yourself
 var priya = template with { Name = "Priya", Tags = [.. template.Tags] };
 priya.Tags.Add("vip"); // template.Tags is untouched`,
+    example: "It is like copying last month's invoice and changing the date and the amount. Everything else, like the address and the tax settings, carries over.",
+    followUps: [
+      { q: "How do you make a deep copy in C#?", a: "There is no built in deep clone. You copy nested members by hand, as the example does with Tags, or write a copy constructor. Serializing and deserializing with System.Text.Json works for simple data but is slow and drops anything it cannot serialize. Immutable types avoid the problem, because shared parts can never change." },
+      { q: "Should you implement ICloneable?", a: "Usually not. ICloneable has one Clone method that returns object, and it does not say whether the copy is shallow or deep. Microsoft's design guidelines advise against it in public APIs. A record with a with expression or a typed Copy method is clearer." },
+    ],
   },
   {
     id: "decorator-pattern-scrutor",
@@ -324,6 +371,11 @@ public sealed class CachedProductService(IProductService inner, IMemoryCache cac
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.Decorate<IProductService, CachedProductService>(); // Scrutor`,
+    example: "Think of a coffee order with an extra shot and oat milk. Each extra wraps the coffee and adds to the price, and the barista still hands you one coffee.",
+    followUps: [
+      { q: "Does the order of decorators matter?", a: "Yes. If caching wraps logging, cache hits never get logged. If logging wraps caching, every call gets logged, hit or miss. Decide what each layer should see and register them in that order." },
+      { q: "How does a decorator compare with middleware or a MediatR pipeline behavior?", a: "All three wrap a call with extra behavior. Middleware wraps HTTP requests, a pipeline behavior wraps every MediatR handler, and a decorator wraps one specific interface. Use a decorator when the extra behavior belongs to one service, like caching product lookups." },
+    ],
   },
   {
     id: "proxy-pattern",
@@ -353,6 +405,11 @@ public sealed class SecuredReportService(
         return inner.GenerateAsync(reportId);
     }
 }`,
+    example: "A bank card is a proxy for your account. The card machine talks to the card, and the bank checks your PIN and balance before any money moves.",
+    followUps: [
+      { q: "What is a virtual proxy?", a: "A virtual proxy waits to create a costly object until the first time someone uses it. Lazy<T> is the simplest version in .NET. EF Core lazy loading is another, because the navigation stays unloaded until you touch it." },
+      { q: "How does DispatchProxy work?", a: "You subclass DispatchProxy and override Invoke, which receives the method and the arguments of every call. DispatchProxy.Create builds a type at run time that implements your interface and sends every call to Invoke. It is handy for logging or timing every method, but it relies on reflection, so it runs slower than a handwritten wrapper." },
+    ],
   },
   {
     id: "composite-pattern",
@@ -384,6 +441,10 @@ var gaming = new Bundle(10)
     .Add(new Bundle(5).Add(new Item("Pad", 60m)).Add(new Item("Game", 70m)));
 
 Console.WriteLine(gaming.Price);`,
+    followUps: [
+      { q: "How do you stop a group from containing itself and looping forever?", a: "Check in Add that the child is not the group itself or one of its parents. Or track visited nodes while you walk the tree. For trees stored in a database, a recursive query with a depth limit does the same job." },
+      { q: "How would you store a composite tree with EF Core?", a: "Use a self referencing entity with a ParentId and a Children collection. For small trees, load all rows in one query and build the structure in memory, because Include cannot follow a tree to any depth. For deep trees on SQL Server, a recursive CTE or the hierarchyid type works well." },
+    ],
   },
   {
     id: "command-pattern",
@@ -422,6 +483,11 @@ public sealed class Editor
         if (_history.TryPop(out var last)) last.Undo();
     }
 }`,
+    example: "A restaurant order ticket is a command. The waiter writes it down, the kitchen picks it up later, and if the guest changes their mind someone can cancel the ticket.",
+    followUps: [
+      { q: "How do you make commands safe to retry?", a: "Make the handler idempotent, so running the same command twice has the same effect as running it once. Give each command a unique ID and store the IDs you already processed, or use natural keys and upserts. Queues like Azure Service Bus deliver at least once, so you need this anyway." },
+      { q: "How do you undo a command that already called an external system?", a: "You cannot roll back a sent email or a captured payment. You run a compensating command instead, like a refund for a charge. Plan these pairs up front for any command that reaches outside your system." },
+    ],
   },
   {
     id: "template-method-pattern",
@@ -460,6 +526,11 @@ public sealed class CustomerImport(AppDbContext db) : ImportJob<Customer>
         return db.SaveChangesAsync(ct);
     }
 }`,
+    example: "A hiring process is a template. Every role goes through screening, interview and offer in that order, but the interview step looks different for a developer and a designer.",
+    followUps: [
+      { q: "How would you rewrite the import job with composition instead?", a: "Turn parse, validate and save into their own interfaces, like IParser and IValidator, and inject them into one ImportJob class. The job still fixes the order, but you mix and match steps without subclasses, and you test each step alone. That is the Strategy pattern doing the job of Template Method." },
+      { q: "What is a hook method?", a: "A hook is a virtual method with an empty or default body that subclasses may override, like Validate returning true in the example. It gives subclasses an optional extension point without forcing them to write anything." },
+    ],
   },
   {
     id: "chain-of-responsibility-middleware",
@@ -467,8 +538,8 @@ public sealed class CustomerImport(AppDbContext db) : ImportJob<Customer>
     q: "What is the Chain of Responsibility pattern, and how does ASP.NET Core middleware use it?",
     a: [
       "Chain of Responsibility passes a request along a line of handlers. Each handler either deals with it and stops, or does some work and passes it to the next one.",
-      "The ASP.NET Core pipeline is exactly this. Every middleware receives the HttpContext and a next delegate. It can run code before next, call next, run code after it, or skip next to end the request early, which is how authentication and static files short circuit.",
-      "HttpClient uses the same idea on the outgoing side with DelegatingHandler. Order matters in both chains, so you register handlers in the order you want them to run.",
+      "The ASP.NET Core pipeline works exactly like this. Every middleware receives the HttpContext and a next delegate. It can run code before next, call next, run code after it, or skip next to end the request early. That early exit is how authentication and static files short circuit a request.",
+      "HttpClient uses the same idea for outgoing calls with DelegatingHandler. Order matters in both chains, so you register handlers in the order you want them to run.",
     ],
     code: `app.Use(async (context, next) =>
 {
@@ -483,6 +554,11 @@ public sealed class CustomerImport(AppDbContext db) : ImportJob<Customer>
     var ms = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
     app.Logger.LogInformation("{Path} took {Ms} ms", context.Request.Path, ms);
 });`,
+    example: "Airport security is a chain. Check in, passport control and the gate each check one thing, and any of them can stop you before you reach the plane.",
+    followUps: [
+      { q: "Can you give an example where middleware order breaks things?", a: "Each middleware only sees requests that earlier ones let through. UseAuthentication must run before UseAuthorization, or authorization sees an anonymous user and rejects everyone. Exception handling goes first, so it catches errors from everything after it." },
+      { q: "How do you write a DelegatingHandler for HttpClient?", a: "Subclass DelegatingHandler and override SendAsync. Do your work, like adding an auth header or logging, then call the base SendAsync to pass the request on. Register it with AddHttpMessageHandler on a typed or named client." },
+    ],
   },
   {
     id: "anti-patterns-god-class-service-locator",
@@ -509,6 +585,11 @@ public sealed class InvoiceService2(IEmailSender email)
     public Task SendAsync(Invoice invoice) =>
         email.SendAsync(invoice.CustomerEmail, "Your invoice");
 }`,
+    example: "A God class is like one employee who handles sales, payroll and IT support. Everything works until they go on holiday, and then nobody knows how anything runs.",
+    followUps: [
+      { q: "How do you safely break up a God class?", a: "First add tests around its current behavior, so you know when you break something. Then move one responsibility at a time into a new class, inject it, and keep the old public methods calling the new class until every caller moves. Small steps with green tests beat a big rewrite." },
+      { q: "How many constructor parameters is too many?", a: "There is no hard rule, but more than four or five deserves a look. Check whether the class has more than one job, or whether a few parameters always travel together and belong in one object. Moving them into a service locator only hides the problem." },
+    ],
   },
   {
     id: "state-pattern",
@@ -561,6 +642,10 @@ public sealed class Order
     public void Ship() => State = State.Ship();
     public void Cancel() => State = State.Cancel();
 }`,
+    followUps: [
+      { q: "How would you save an order's state in the database?", a: "Store a status column, usually an enum saved as a string, and rebuild the state object from it when you load the order. The state classes hold behavior, not data, so they need no tables. An EF Core value conversion maps the enum for you." },
+      { q: "What does the Stateless library give you?", a: "Stateless lets you declare states, triggers and allowed transitions in one fluent configuration instead of a class per state. You can add guards and entry and exit actions, and export the machine as a diagram. It suits workflows with many states, where a class per state gets heavy." },
+    ],
   },
   {
     id: "mediator-pattern-mediatr",
@@ -569,7 +654,7 @@ public sealed class Order
     a: [
       "Mediator stops objects from calling each other directly. They send messages to a mediator, and the mediator routes each message to whoever handles it. Senders and handlers then know nothing about each other.",
       "MediatR applies this inside one process. A controller or endpoint sends a request object, and MediatR finds the one handler for it. Pipeline behaviors wrap every handler, so validation, logging and transactions live in one place instead of in every handler.",
-      "Know the costs. You add indirection, since go to definition on Send no longer lands on the handler. MediatR moved to a commercial license in 2025, with a free tier for small companies, so check it before you add it. Small apps often do fine calling a handler class directly, or with a free alternative such as Wolverine or a source generated mediator.",
+      "Know the costs. You add indirection, because go to definition on Send no longer lands on the handler. MediatR moved to a commercial license in 2025, with a free tier for small companies, so check the terms before you add it. Small apps often do fine calling a handler class directly, or with a free alternative such as Wolverine or a source generated mediator.",
     ],
     code: `public record GetOrder(Guid Id) : IRequest<OrderDto?>;
 public record OrderDto(Guid Id, decimal Total);
@@ -589,6 +674,11 @@ app.MapGet("/orders/{id:guid}", async (Guid id, ISender sender) =>
     await sender.Send(new GetOrder(id)) is { } order
         ? Results.Ok(order)
         : Results.NotFound());`,
+    example: "An air traffic control tower is a mediator. Pilots talk to the tower, not to each other, and the tower decides who lands next.",
+    followUps: [
+      { q: "What is a pipeline behavior, and what would you put in one?", a: "A pipeline behavior runs code before and after every handler, like middleware for MediatR requests. Common uses are validation with FluentValidation, logging with timing, and opening a transaction for commands. You write it once and every handler gets it." },
+      { q: "What is the difference between Send and Publish in MediatR?", a: "Send goes to exactly one handler and can return a result, which fits commands and queries. Publish sends a notification to zero or more handlers and returns nothing. Publish runs in process, so if a handler fails or the app crashes, nothing retries it." },
+    ],
   },
   {
     id: "cqrs-pattern",
@@ -624,6 +714,11 @@ public sealed class OrderQueries(AppDbContext db)
             .Select(o => new OrderSummary(o.Id, o.Total, o.Status.ToString()))
             .ToListAsync(ct);
 }`,
+    example: "Think of a shop where the stock room handles deliveries and sales, while the shop window shows what is available. The window is a read copy that can lag a little behind the stock room.",
+    followUps: [
+      { q: "Is CQRS the same as event sourcing?", a: "No. CQRS splits reads from writes. Event sourcing stores every change as an event and rebuilds state by replaying the events. They often appear together because events are a handy way to update read models, but each works without the other." },
+      { q: "How do you handle eventual consistency in the UI?", a: "After a command, show the result from the command response, or update the screen optimistically, instead of reading the lagging read model straight away. You can also return a version number and poll until the read side catches up. Tell product owners which screens can be a few seconds behind." },
+    ],
   },
   {
     id: "specification-pattern",
@@ -651,6 +746,11 @@ var today = DateOnly.FromDateTime(DateTime.UtcNow);
 var overdue = await db.Invoices
     .Where(new OverdueInvoices(today).ToExpression()) // translated to SQL
     .ToListAsync(ct);`,
+    example: "A specification is like a saved filter in your email app. You define unread mail from your manager once and apply it wherever you need it.",
+    followUps: [
+      { q: "How does Specification work with a repository?", a: "A repository can take a specification as its query argument instead of growing one method per query. Ardalis.Specification works this way, and its specs can also carry Include, ordering and paging. The repository stays small, and each query rule gets a name you can reuse." },
+      { q: "How do you test a specification?", a: "Test it in memory with IsSatisfiedBy against a few objects, one that matches and one that does not. Then add an integration test that runs it through EF Core, because an expression that works in memory can still fail to translate into SQL." },
+    ],
   },
   {
     id: "unit-of-work-pattern",
@@ -685,6 +785,10 @@ await strategy.ExecuteAsync(async () =>
     await db.Database.ExecuteSqlRawAsync("EXEC dbo.RebuildBalances", ct);
     await tx.CommitAsync(ct);
 });`,
+    followUps: [
+      { q: "What happens if SaveChangesAsync fails partway through?", a: "The transaction rolls back, so none of the changes reach the database. The change tracker still holds the pending changes, so you can fix the problem and retry, or throw the context away. In a web request you usually let the error bubble up, and the scoped context gets disposed." },
+      { q: "How do you keep a database change and a queue message consistent?", a: "Use the outbox pattern. Save the message to an outbox table in the same transaction as your business data, then a background worker sends it to the queue and marks it done. Libraries like MassTransit and Wolverine ship an outbox you can switch on." },
+    ],
   },
   {
     id: "choosing-a-pattern-over-engineering",
@@ -695,6 +799,11 @@ await strategy.ExecuteAsync(async () =>
       "Some signals help. Many branches on a type or key suggest Strategy. Cross cutting work like caching or retries suggests Decorator or a pipeline behavior. A status field with transition rules suggests State. A vendor SDK you might replace suggests Adapter.",
       "A pattern is over engineering when it solves a problem you do not have yet. An interface with one implementation and no test need, a factory that creates one type, or a generic repository over EF Core all add files and indirection with no payoff. Follow the rule of three, so you extract the abstraction on the third repetition, not the first.",
       "In an interview, show the trade off. Name the pattern, say what it costs in extra classes and indirection, and say what would make you remove it again.",
+    ],
+    example: "Say your payment code has an if for card, then PayPal, then UPI, and next sprint adds wallets. That growing chain of branches is the pain that tells you Strategy is worth it now.",
+    followUps: [
+      { q: "Tell me about a time you removed a pattern.", a: "Interviewers love this one. Describe a real case, like a generic repository or a factory with one product that only added files, how you showed it had no payoff, and what the code looked like after. It shows judgment, not just pattern knowledge." },
+      { q: "How do you convince a teammate that a pattern is overkill?", a: "Talk about the cost in their code, not theory. Show the extra files and jumps a reader must follow, and ask which real requirement needs that flexibility today. Offer to add it when the need shows up, since that refactor is usually small." },
     ],
   },
 ];

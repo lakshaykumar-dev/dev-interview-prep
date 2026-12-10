@@ -31,6 +31,17 @@ void PreOrder(TreeNode? node, List<int> output)
 
 // In order:   Left, Add, Right  gives 1 2 3
 // Post order: Left, Right, Add  gives 1 3 2`,
+    example: "Think of a folder tree on disk. Pre order lists each folder before the files inside it, while post order handles the files first, which is the order you need when you delete a folder.",
+    followUps: [
+      {
+        q: "How do you do an in order traversal without recursion?",
+        a: "Use a Stack<TreeNode>. Push nodes while you go left, pop one, visit it, then move to its right child and repeat. This avoids a stack overflow on very deep trees.",
+      },
+      {
+        q: "Can you traverse with O(1) extra space?",
+        a: "Morris traversal can. It temporarily links each node's in order predecessor back to the node, so you can climb back up without a stack, and it removes those links as it goes. It runs in O(n) time and is rare in production code, but it is a strong answer to this follow up.",
+      },
+    ],
   },
   {
     id: "level-order-traversal",
@@ -63,6 +74,17 @@ void PreOrder(TreeNode? node, List<int> output)
     }
     return levels;
 }`,
+    example: "Think of printing an org chart one row at a time. You print the CEO first, then everyone who reports to the CEO, then the next layer down.",
+    followUps: [
+      {
+        q: "How would you return the right side view?",
+        a: "Run the same level loop and keep only the last node you take out in each round. That node is the one you see when you look at the tree from the right.",
+      },
+      {
+        q: "How does zigzag order change the loop?",
+        a: "Keep a flag that flips after each level. On the levels that go right to left, reverse the level list before you save it. The queue itself stays exactly the same.",
+      },
+    ],
   },
   {
     id: "maximum-depth",
@@ -76,6 +98,16 @@ void PreOrder(TreeNode? node, List<int> output)
     ],
     code: `int MaxDepth(TreeNode? node) =>
     node is null ? 0 : 1 + Math.Max(MaxDepth(node.Left), MaxDepth(node.Right));`,
+    followUps: [
+      {
+        q: "How do you get the depth with the level order loop?",
+        a: "Add one to a counter each time you start a new round of the queue loop. When the queue is empty, the counter is the depth. It uses O(w) memory for the widest level instead of the call stack.",
+      },
+      {
+        q: "What is the difference between depth and height?",
+        a: "Depth counts down from the root to a node, and height counts up from a node to its deepest leaf. For the whole tree, the maximum depth and the height of the root are the same number. Some books count edges instead of nodes, so confirm which one the interviewer means.",
+      },
+    ],
   },
   {
     id: "search-in-a-bst",
@@ -93,6 +125,16 @@ void PreOrder(TreeNode? node, List<int> output)
         node = target < node.Value ? node.Left : node.Right;
     return node; // null when the value is missing
 }`,
+    followUps: [
+      {
+        q: "How do you keep the tree balanced so search stays O(log n)?",
+        a: "Use a self balancing tree such as a red black tree or an AVL tree. They rotate nodes after inserts and deletes to keep the height close to log n. In .NET, SortedSet<T> and SortedDictionary<TKey, TValue> are red black trees, so you get this for free.",
+      },
+      {
+        q: "Would you write it with recursion or a loop?",
+        a: "A loop. Each step goes only one way, so there is nothing to come back to, and the loop uses O(1) space where recursion uses O(h). Recursion reads fine too, but on a tree that has turned into a long chain it can overflow the stack.",
+      },
+    ],
   },
   {
     id: "min-and-max-in-a-bst",
@@ -115,6 +157,16 @@ int Max(TreeNode node)
     while (node.Right is not null) node = node.Right;
     return node.Value;
 }`,
+    followUps: [
+      {
+        q: "What happens if the tree is empty?",
+        a: "These methods expect a real node, so the caller has to check for null first. You could change them to return a nullable int, or throw an InvalidOperationException with a clear message. Pick one and say why.",
+      },
+      {
+        q: "How would you find the second smallest value?",
+        a: "Walk down to the minimum node and remember its parent. If the minimum has a right subtree, the answer is the minimum of that subtree. Otherwise the answer is the parent.",
+      },
+    ],
   },
   {
     id: "count-nodes-and-leaves",
@@ -135,6 +187,16 @@ int CountLeaves(TreeNode? node)
     if (node.Left is null && node.Right is null) return 1;
     return CountLeaves(node.Left) + CountLeaves(node.Right);
 }`,
+    followUps: [
+      {
+        q: "How does the faster count for a complete tree work?",
+        a: "Measure the height by walking only left and only right. If the two match, the tree is perfect and holds 2 to the power h, minus 1, nodes. If not, recurse into both children. This costs O(log² n) instead of O(n).",
+      },
+      {
+        q: "How would you count the internal nodes?",
+        a: "Internal nodes are the ones that are not leaves, so subtract the leaf count from the total. In a full binary tree, where every node has zero or two children, there is always one more leaf than internal nodes.",
+      },
+    ],
   },
   {
     id: "minimum-depth",
@@ -160,6 +222,16 @@ int CountLeaves(TreeNode? node)
     }
     return 0;
 }`,
+    followUps: [
+      {
+        q: "Why is level order better than recursion here?",
+        a: "Recursion explores the whole tree before it can compare depths. Level order stops at the first leaf it meets, so when a leaf sits near the root it touches only a few nodes.",
+      },
+      {
+        q: "How do you fix the recursive version?",
+        a: "If one child is null, return one plus the min depth of the other child. Only when both children exist do you take the smaller of the two. That stops a missing child from counting as a path of length zero.",
+      },
+    ],
   },
   {
     id: "check-if-balanced",
@@ -183,6 +255,16 @@ int Height(TreeNode? node)
     if (right == -1) return -1;
     return Math.Abs(left - right) > 1 ? -1 : 1 + Math.Max(left, right);
 }`,
+    followUps: [
+      {
+        q: "Why return minus one instead of throwing an exception?",
+        a: "Exceptions are slow and are meant for errors, not normal results. A sentinel value, a special value that means failure, is cheap and travels up through ordinary returns. If minus one feels unclear, return a tuple of a bool and a height instead.",
+      },
+      {
+        q: "Is a balanced tree the same as a complete tree?",
+        a: "No. Complete means every level is full except maybe the last, which fills from the left. Balanced only limits the height difference, so a balanced tree can have gaps that a complete tree can't.",
+      },
+    ],
   },
   {
     id: "check-if-identical",
@@ -201,6 +283,16 @@ int Height(TreeNode? node)
         && Same(a.Left, b.Left)
         && Same(a.Right, b.Right);
 }`,
+    followUps: [
+      {
+        q: "How do you check if one tree is a subtree of another?",
+        a: "Run the identical check at every node of the big tree, which costs O(n times m) in the worst case. A faster way serializes both trees with null markers and checks whether one string contains the other.",
+      },
+      {
+        q: "Why return a == b when one side is null?",
+        a: "If either node is null, they match only when both are null. a == b is true only in that case, so one line covers both outcomes without nested checks.",
+      },
+    ],
   },
   {
     id: "invert-binary-tree",
@@ -218,6 +310,16 @@ int Height(TreeNode? node)
     (node.Left, node.Right) = (Invert(node.Right), Invert(node.Left));
     return node;
 }`,
+    followUps: [
+      {
+        q: "Does this build a new tree or change the original?",
+        a: "It changes the original nodes in place and returns the same root. If the caller needs both versions, build new nodes as you go, which costs O(n) extra memory.",
+      },
+      {
+        q: "What happens to a binary search tree after you invert it?",
+        a: "The order flips, so bigger values sit on the left. An in order walk now returns the values in descending order, and search has to go left for bigger values.",
+      },
+    ],
   },
   {
     id: "insert-into-a-bst",
@@ -236,6 +338,16 @@ int Height(TreeNode? node)
     else if (value > node.Value) node.Right = Insert(node.Right, value);
     return node; // duplicates are ignored
 }`,
+    followUps: [
+      {
+        q: "What happens if you insert values in sorted order?",
+        a: "Each new value goes to the right of the last one, so the tree turns into a chain and search and insert drop to O(n). Shuffle the input first, or use a self balancing tree such as SortedSet<T>.",
+      },
+      {
+        q: "How do you write the loop version?",
+        a: "Walk down as in search and keep track of the parent. When you reach the empty spot, attach the new node as the left or right child of that parent. Handle an empty tree by returning the new node as the root.",
+      },
+    ],
   },
   {
     id: "check-if-symmetric",
@@ -256,6 +368,17 @@ bool Mirror(TreeNode? a, TreeNode? b)
         && Mirror(a.Left, b.Right)   // outer pair
         && Mirror(a.Right, b.Left);  // inner pair
 }`,
+    example: "Think of a butterfly. Fold it down the middle and the left wing lands exactly on the right wing.",
+    followUps: [
+      {
+        q: "How does the queue version work?",
+        a: "Enqueue the left and right child as a pair. Each round, dequeue two nodes and compare them, then enqueue the outer pair and the inner pair. Any mismatch returns false.",
+      },
+      {
+        q: "Is a symmetric tree the same as a tree that equals its own mirror?",
+        a: "Yes. A tree is symmetric exactly when it is identical to its mirror. Inverting a copy and comparing works, but it uses O(n) extra memory, so the direct mirror check is better.",
+      },
+    ],
   },
   {
     id: "path-sum",
@@ -274,6 +397,16 @@ bool Mirror(TreeNode? a, TreeNode? b)
     if (node.Left is null && node.Right is null) return remaining == 0;
     return HasPathSum(node.Left, remaining) || HasPathSum(node.Right, remaining);
 }`,
+    followUps: [
+      {
+        q: "How would you count downward paths that can start and end at any node?",
+        a: "Keep a running sum from the root and a dictionary of how often each running sum has appeared on the current path. At each node, the paths ending here equal the count stored for running sum minus target. Remove the current sum from the dictionary when you return, and the whole thing is O(n).",
+      },
+      {
+        q: "Does it still work with negative values?",
+        a: "Yes, because it only checks the remainder at a leaf. Don't stop early when the remaining amount drops below zero, since a later negative value can bring it back.",
+      },
+    ],
   },
   {
     id: "all-root-to-leaf-paths",
@@ -303,6 +436,17 @@ bool Mirror(TreeNode? a, TreeNode? b)
         path.RemoveAt(path.Count - 1); // backtrack
     }
 }`,
+    example: "Think of listing every full file path in a project, like src, then app, then page. Each path ends at a file, which is a leaf.",
+    followUps: [
+      {
+        q: "Why save a copy of the path instead of the list itself?",
+        a: "The path list keeps changing as you backtrack. If you saved the list itself, every saved entry would point to the same list, which ends up empty. The code avoids this by turning the path into a string at that moment.",
+      },
+      {
+        q: "Can you do it without backtracking?",
+        a: "Yes. Pass a new string or list down to each call with the current node added. It reads more simply, but it copies the path at every node, so it uses more memory.",
+      },
+    ],
   },
   {
     id: "validate-a-bst",
@@ -321,6 +465,21 @@ bool Mirror(TreeNode? a, TreeNode? b)
     return IsValidBst(node.Left, min, node.Value)
         && IsValidBst(node.Right, node.Value, max);
 }`,
+    example: "Think of a library shelf sorted by call number. A book can look fine next to its neighbors and still sit in the wrong section, which is why you check the full range.",
+    followUps: [
+      {
+        q: "How does the in order version work?",
+        a: "Walk the tree in order and remember the last value you visited. If any value is not bigger than the last one, the tree is not valid. It is O(n) time and O(h) space, and it stops at the first problem.",
+      },
+      {
+        q: "How would you allow duplicates?",
+        a: "Agree on a rule first, such as duplicates always go to the right. Then the lower bound check on the right side allows equal values. Most interview versions say duplicates are not allowed, which the strict comparison already handles.",
+      },
+      {
+        q: "What if the values were long or a generic type instead of int?",
+        a: "Long bounds no longer leave room above and below the values. Pass nullable bounds instead, where null means no limit, and compare only when a bound is set. That works for any type you can compare.",
+      },
+    ],
   },
   {
     id: "lowest-common-ancestor",
@@ -351,6 +510,20 @@ TreeNode LcaBst(TreeNode node, int p, int q)
         else return node;
     }
 }`,
+    followUps: [
+      {
+        q: "What if one of the nodes is not in the tree?",
+        a: "The basic version returns the node it did find, which is the wrong answer. Count how many targets you actually found during the walk, or check that both exist first, and return null if either one is missing.",
+      },
+      {
+        q: "What if each node has a pointer to its parent?",
+        a: "Walk up from p and put every ancestor in a HashSet. Then walk up from q, and the first node already in the set is the answer. It costs O(h) time and O(h) space, and you don't need the root.",
+      },
+      {
+        q: "Where does this show up in real work?",
+        a: "Finding the closest shared folder of two files, or the nearest manager two employees share in an org chart. Git does something similar when it finds the merge base of two branches.",
+      },
+    ],
   },
   {
     id: "diameter-of-binary-tree",
@@ -377,6 +550,17 @@ TreeNode LcaBst(TreeNode node, int p, int q)
         return 1 + Math.Max(left, right);
     }
 }`,
+    example: "Think of the longest drive between any two towns on a road map with no loops. The route doesn't have to pass through the capital, which is why you treat every town as a possible turning point.",
+    followUps: [
+      {
+        q: "Why is the diameter counted in edges?",
+        a: "That is the common definition. If the interviewer wants it in nodes, add one to the answer. Confirm it before you code, because it changes the return value.",
+      },
+      {
+        q: "Why use a local function and a captured variable?",
+        a: "The depth helper must return a depth to its parent, but you also need to track the best path. Capturing best in the local function keeps that one value without a class field. You could also return a tuple of depth and best instead.",
+      },
+    ],
   },
   {
     id: "serialize-and-deserialize",
@@ -413,6 +597,21 @@ TreeNode? Deserialize(string data)
         return t == "#" ? null : new TreeNode(int.Parse(t), Read(), Read());
     }
 }`,
+    example: "Think of saving a family tree to a text file and loading it on another machine. The null markers say where a branch has no more children, so the shape comes back exactly.",
+    followUps: [
+      {
+        q: "Why does pre order work when in order does not?",
+        a: "In order output hides which value is the root, so two different shapes can produce the same string even with null markers. Pre order writes the root first, so the reader always knows which value to build next.",
+      },
+      {
+        q: "How would you make the output smaller?",
+        a: "Drop the null markers at the very end, or use a level order format that stops after the last real node. For large trees, a binary format with fixed size numbers is smaller and faster to parse than a comma separated string.",
+      },
+      {
+        q: "What happens with a very deep tree?",
+        a: "Both methods recurse, so a tree shaped like a long chain can overflow the stack. Use an explicit stack for writing and reading to handle any depth.",
+      },
+    ],
   },
   {
     id: "kth-smallest-in-a-bst",
@@ -436,6 +635,16 @@ TreeNode? Deserialize(string data)
         node = node.Right;
     }
 }`,
+    followUps: [
+      {
+        q: "What if k is bigger than the number of nodes?",
+        a: "The stack runs empty and Pop throws an InvalidOperationException. Check for an empty stack before you pop and throw a clear ArgumentOutOfRangeException instead.",
+      },
+      {
+        q: "How do you find the kth largest?",
+        a: "Do a reverse in order walk that goes right first, then the node, then left. Stop at the kth node you visit, with the same O(h + k) cost.",
+      },
+    ],
   },
   {
     id: "build-tree-from-parent-child",
@@ -445,7 +654,7 @@ TreeNode? Deserialize(string data)
       "You create one node per row in a dictionary keyed by id, then make a second pass that adds each node to its parent's Children list.",
       "Each node in an N ary tree holds a list of children instead of just Left and Right. The dictionary gives you O(1) lookup of any parent, so the rows can arrive in any order, and the row with no parent becomes the root.",
       "Take rows for CEO 1 with no parent, VP 2 under 1, VP 3 under 1, and engineer 4 under 2. You get root 1 with children 2 and 3, and 2 has child 4.",
-      "This costs O(n) time and O(n) space. Interviewers often ask about bad data such as two roots, a missing parent or a cycle, and in SQL Server the same hierarchy is usually walked with a recursive common table expression.",
+      "This costs O(n) time and O(n) space. Interviewers often ask about bad data such as two roots, a missing parent or a cycle, and in SQL Server the same hierarchy is usually walked with a recursive common table expression, a query that refers to itself to walk down one level at a time.",
     ],
     code: `public class OrgNode(int id)
 {
@@ -464,6 +673,20 @@ OrgNode BuildTree(IReadOnlyList<(int Id, int? ParentId)> rows)
     }
     return root ?? throw new InvalidOperationException("No root row found");
 }`,
+    followUps: [
+      {
+        q: "How would you detect a cycle in the data?",
+        a: "Walk from the root and keep a HashSet of visited ids. Reaching an id that is already in the set means a cycle. Also check that you visited every row, because nodes stuck in a loop that never touches the root are never reached.",
+      },
+      {
+        q: "What if a row points to a parent id that doesn't exist?",
+        a: "Reading byId with that id throws a KeyNotFoundException. Use TryGetValue instead, then skip the row, attach it to a placeholder node, or collect it in an error list to report back.",
+      },
+      {
+        q: "How would you return this tree from a Web API?",
+        a: "Map it to a DTO with an id and a list of children and return it as JSON. System.Text.Json writes the nested children naturally. If the data could contain cycles, set ReferenceHandler to IgnoreCycles or Preserve, but fixing the data is the better answer.",
+      },
+    ],
   },
 ];
 

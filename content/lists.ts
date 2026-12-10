@@ -24,6 +24,17 @@ foreach (var n in nums)
 // In place on the same list object
 var set = new HashSet<int>();
 nums.RemoveAll(n => !set.Add(n)); // nums is now [3, 1, 2]`,
+    example: "Say a sign up form saved the same email twice because the user clicked submit twice. Running the list through a set before you send welcome emails means each person gets one.",
+    followUps: [
+      {
+        q: "How do you remove duplicates by one property, like customers with the same email?",
+        a: "Use DistinctBy with a key selector, added in .NET 6. It keeps the first item for each key. For emails that differ only in case, pass StringComparer.OrdinalIgnoreCase as the comparer.",
+      },
+      {
+        q: "Does Distinct work for your own classes?",
+        a: "Only if the type defines equality. A record compares by value out of the box. A plain class compares by reference, so override Equals and GetHashCode or pass an IEqualityComparer<T>.",
+      },
+    ],
   },
   {
     id: "second-largest-element-in-a-list",
@@ -49,6 +60,16 @@ nums.RemoveAll(n => !set.Add(n)); // nums is now [3, 1, 2]`,
 // LINQ: shorter, but sorts the whole list
 int? viaLinq = nums.Distinct().OrderDescending()
                    .Skip(1).Cast<int?>().FirstOrDefault();`,
+    followUps: [
+      {
+        q: "How would you find the kth largest instead?",
+        a: "Keep a min heap of size k with PriorityQueue. Add each value and remove the smallest whenever the heap grows past k. The top of the heap is the kth largest, and the cost is O(n log k).",
+      },
+      {
+        q: "What does the method return for an empty list?",
+        a: "It returns null, because first is never set and second stays null. That is gentler than throwing, but tell the interviewer you made that choice and ask what the caller expects.",
+      },
+    ],
   },
   {
     id: "reverse-a-list",
@@ -69,6 +90,16 @@ var copy = list.AsEnumerable().Reverse().ToList();
 // Manual two pointer swap
 for (int i = 0, j = list.Count - 1; i < j; i++, j--)
     (list[i], list[j]) = (list[j], list[i]);`,
+    followUps: [
+      {
+        q: "Why do you need AsEnumerable before Reverse in the copy version?",
+        a: "List<T> has its own Reverse method that flips in place and returns nothing. The compiler prefers that instance method over the LINQ one. AsEnumerable makes it pick the LINQ Reverse, which returns a new sequence.",
+      },
+      {
+        q: "How do you loop over a list backwards without reversing it?",
+        a: "Use a for loop that runs from Count minus 1 down to 0. It needs no copy and leaves the list alone, which is the cheapest option when you only need to read.",
+      },
+    ],
   },
   {
     id: "sort-a-list-in-different-ways",
@@ -76,7 +107,7 @@ for (int i = 0, j = list.Count - 1; i < j; i++, j--)
     q: "How do you sort a List<T> in different ways?",
     a: [
       "Use list.Sort with a comparison to sort in place, or OrderBy and ThenBy to get a new sorted list.",
-      "List.Sort uses introsort, which is fast but not stable, so two people with the same age can swap places. OrderBy is stable and reads like a sentence, such as order by age descending, then by name. Take Ravi 30, Ana 25, Bo 30. Sorting by age descending then name gives Bo, Ravi, Ana.",
+      "List.Sort uses introsort, a mix of quicksort, heapsort and insertion sort. It is fast but not stable, so two people with the same age can swap places. OrderBy is stable and reads like a sentence, such as order by age descending, then by name. Take Ravi 30, Ana 25, Bo 30. Sorting by age descending then name gives Bo, Ravi, Ana.",
       "Both run in O(n log n) time. Sort needs only O(log n) extra space while OrderBy builds a new list at O(n). Pass a comparer like StringComparer.OrdinalIgnoreCase when casing should not matter, and reach for OrderBy whenever you need a tie breaker that keeps the original order.",
     ],
     code: `var people = new List<Person> { new("Ravi", 30), new("Ana", 25), new("Bo", 30) };
@@ -94,6 +125,17 @@ var names = new List<string> { "bob", "Alice", "carl" };
 names.Sort(StringComparer.OrdinalIgnoreCase); // Alice, bob, carl
 
 record Person(string Name, int Age);`,
+    example: "Think of a leaderboard sorted by score, where ties go to whoever got there first. That tie rule only holds if the sort is stable.",
+    followUps: [
+      {
+        q: "How do you sort file names so 'file2' comes before 'file10'?",
+        a: "Ordinal and culture comparers compare char by char, so 'file10' comes first. In .NET 10 you can create a comparer with CompareOptions.NumericOrdering, which compares runs of digits as numbers. On older versions you write a comparer that does that yourself.",
+      },
+      {
+        q: "Can you make List.Sort stable?",
+        a: "Not directly. A common trick sorts by the key and then by each item's original index, which you capture with Select before sorting. In practice OrderBy is the easier way to get a stable result.",
+      },
+    ],
   },
   {
     id: "count-element-frequency-in-a-list",
@@ -120,6 +162,17 @@ foreach (var w in words)
 var fast = new Dictionary<string, int>();
 foreach (var w in words)
     CollectionsMarshal.GetValueRefOrAddDefault(fast, w, out _)++;`,
+    example: "Say you pull the HTTP status codes from a day of logs. Counting them shows at a glance how many 200s, 404s and 500s you served.",
+    followUps: [
+      {
+        q: "What does CountBy return?",
+        a: "It returns a sequence of KeyValuePair items, one per distinct key, holding the key and its count. Call ToDictionary for fast lookups, or order the pairs to see the most common values first.",
+      },
+      {
+        q: "How does GetValueRefOrAddDefault save a lookup?",
+        a: "The normal pattern reads the value and then writes it back, which hashes the key twice. GetValueRefOrAddDefault returns a reference straight into the dictionary slot, adding the key if needed, so the increment writes in place. Don't add or remove other keys while you hold that reference.",
+      },
+    ],
   },
   {
     id: "remove-all-occurrences-of-a-value",
@@ -143,6 +196,16 @@ while (list.Remove(2)) { }
 // Manual loop: go backwards so indexes stay valid
 for (int i = list.Count - 1; i >= 0; i--)
     if (list[i] == 2) list.RemoveAt(i);`,
+    followUps: [
+      {
+        q: "Why does a backward loop work when a forward one skips items?",
+        a: "When you remove at index i going forward, the next item slides into index i and the loop moves past it. Going backward, only items you have already checked shift. It is still O(n²) in the worst case, so RemoveAll stays the better choice.",
+      },
+      {
+        q: "What is the difference between Remove and RemoveAll?",
+        a: "Remove deletes only the first match and returns true or false. RemoveAll deletes every item that matches a condition and returns the count. Use Remove for one known item and RemoveAll for filtering.",
+      },
+    ],
   },
   {
     id: "compare-two-lists-for-equality",
@@ -174,6 +237,16 @@ static bool SameItems<T>(List<T> x, List<T> y) where T : notnull
 
 // Ignores order and duplicate counts
 bool sameSet = a.ToHashSet().SetEquals(b);`,
+    followUps: [
+      {
+        q: "How do you compare lists of your own objects?",
+        a: "SequenceEqual uses the default equality of the item type. Records compare by value, so they just work. For plain classes, override Equals and GetHashCode or pass an IEqualityComparer<T> to SequenceEqual.",
+      },
+      {
+        q: "How would you check two lists in a unit test?",
+        a: "xUnit's Assert.Equal compares collections item by item and points to the first difference in its failure message. Many assertion libraries also offer a check that ignores order. Both give clearer failures than asserting that SequenceEqual returned true.",
+      },
+    ],
   },
   {
     id: "common-elements-of-two-lists",
@@ -203,6 +276,17 @@ foreach (var x in a)
 }
 
 // Trap: a.Where(b.Contains) is O(n * m)`,
+    example: "Say you compare the roles a user has with the roles a page requires. The common elements tell you which permissions match.",
+    followUps: [
+      {
+        q: "Which list should go into the HashSet?",
+        a: "Intersect always builds the set from the second list. When you write it by hand, put the smaller list in the set to save memory and stream through the bigger one.",
+      },
+      {
+        q: "How do you find items in one list but not the other?",
+        a: "Use a.Except(b) for items only in a. For items in either list but not both, load one into a HashSet and call SymmetricExceptWith with the other. Both run in O(n + m).",
+      },
+    ],
   },
   {
     id: "merge-two-sorted-lists",
@@ -226,6 +310,16 @@ foreach (var x in a)
 
 // Short, but ignores that inputs are sorted
 var lazy = a.Concat(b).Order().ToList();`,
+    followUps: [
+      {
+        q: "How would you merge k sorted lists?",
+        a: "Put the first item of each list into a PriorityQueue, with the value as the priority. Take out the smallest, add it to the result, and push the next item from the same list. That costs O(n log k) for n items in total.",
+      },
+      {
+        q: "Can you merge in place?",
+        a: "If the first list has spare room at the end, fill it from the back, comparing the largest items first. That way you never overwrite an item you still need. This is the classic merge sorted array problem.",
+      },
+    ],
   },
   {
     id: "find-missing-numbers-in-a-range",
@@ -254,6 +348,17 @@ for (int i = 0; i < present.Length; i++)
 int count = 5;
 var oneGone = new List<int> { 1, 2, 4, 5 };
 int single = count * (count + 1) / 2 - oneGone.Sum(); // 3`,
+    example: "Think of checking invoice numbers for gaps. If invoices 1 to 8 should exist and you only find 1, 2, 4 and 7, an auditor wants to know about 3, 5, 6 and 8.",
+    followUps: [
+      {
+        q: "What if the range is huge, like 1 to a billion, but the list is short?",
+        a: "A bool array that size wastes memory. Sort the list and walk it, reporting the gap between each pair of neighbors as a range. That costs O(n log n) and stays small no matter how big the range is.",
+      },
+      {
+        q: "What about duplicates or numbers outside the range?",
+        a: "Except and the bool array both handle duplicates, because marking a number twice changes nothing. The manual code skips values outside the range with its bounds check. The sum trick breaks with duplicates, so only use it on clean input.",
+      },
+    ],
   },
   {
     id: "rotate-a-list-by-k-positions",
@@ -280,6 +385,17 @@ static List<int> Rotated(List<int> list, int k)
     k %= list.Count;
     return [.. list.TakeLast(k), .. list.SkipLast(k)];
 }`,
+    example: "Think of an on call rota where the list of engineers shifts by one each week. Rotating the list by one gives you next week's order.",
+    followUps: [
+      {
+        q: "What if you need to rotate very often, like in a round robin scheduler?",
+        a: "Don't move the items at all. Keep an offset and read the item at (offset + i) mod n, so a rotation costs O(1). A Queue<T> where you dequeue the front and enqueue it again also works.",
+      },
+      {
+        q: "How does the LINQ version build its result?",
+        a: "TakeLast(k) gives the last k items, SkipLast(k) gives the rest, and the collection expression joins them into a new list. It is easy to read and O(n), but it allocates a new list every time.",
+      },
+    ],
   },
   {
     id: "check-if-a-list-is-a-palindrome",
@@ -302,6 +418,16 @@ var nums = new List<int> { 1, 2, 3, 2, 1 };
 
 // One liner: copies the list, checks every pair twice
 bool viaLinq = nums.SequenceEqual(nums.AsEnumerable().Reverse());`,
+    followUps: [
+      {
+        q: "Why use EqualityComparer<T>.Default instead of calling Equals?",
+        a: "Calling Equals on an item that is null throws, and object.Equals on value types can box them. EqualityComparer<T>.Default picks the best comparer for the type, handles null, and avoids boxing for types that implement IEquatable<T>.",
+      },
+      {
+        q: "How would you check a singly linked list?",
+        a: "You can't walk backward, so find the middle with a slow and a fast pointer, reverse the second half, and compare the two halves. That is O(n) time and O(1) extra space. Reverse the half back afterwards if the caller still needs the list.",
+      },
+    ],
   },
   {
     id: "first-non-repeating-element-in-a-list",
@@ -321,6 +447,16 @@ int index = items.FindIndex(c => counts[c] == 1); // 2, or -1
 // LINQ: groups keep first appearance order
 char? first = items.GroupBy(c => c)
                    .FirstOrDefault(g => g.Count() == 1)?.Key; // 'i'`,
+    followUps: [
+      {
+        q: "What does FindIndex return if no item is unique?",
+        a: "It returns minus one. Check for that before you use it as an index, or the list throws an ArgumentOutOfRangeException.",
+      },
+      {
+        q: "Why is the GroupBy version heavier?",
+        a: "GroupBy builds every group, storing every item, before FirstOrDefault can look at the first one. A dictionary of counts only stores one number per distinct value. Both are O(n), but the counts version uses less memory.",
+      },
+    ],
   },
   {
     id: "group-duplicate-elements-in-a-list",
@@ -353,6 +489,17 @@ foreach (var w in words)
     if (!map.TryGetValue(key, out var bucket)) map[key] = bucket = [];
     bucket.Add(w);
 }`,
+    example: "Say you have a day's orders and need one invoice per customer. Grouping the orders by customer gives you each invoice with all its lines.",
+    followUps: [
+      {
+        q: "What is the difference between GroupBy and ToLookup?",
+        a: "GroupBy is deferred, so it runs again each time you enumerate it. ToLookup runs once and gives you a read only structure you can index by key. A missing key returns an empty sequence instead of throwing.",
+      },
+      {
+        q: "How would you group strings without caring about case?",
+        a: "Pass StringComparer.OrdinalIgnoreCase as the comparer to GroupBy. Then 'Apple' and 'apple' land in the same group, and the group key is whichever form appeared first.",
+      },
+    ],
   },
   {
     id: "split-a-list-into-chunks",
@@ -382,6 +529,16 @@ for (int i = 0; i < span.Length; i += 3)
     Span<int> chunk = span.Slice(i, Math.Min(3, span.Length - i));
     // read chunk here, never Add to list while holding it
 }`,
+    followUps: [
+      {
+        q: "What does Chunk do with a size of zero?",
+        a: "It throws an ArgumentOutOfRangeException, because the size must be at least 1. Validate the size before you call it, especially when it comes from configuration.",
+      },
+      {
+        q: "How would you process the chunks in parallel?",
+        a: "Use Parallel.ForEachAsync over the chunks and set MaxDegreeOfParallelism, so you don't flood the database or the API. Each chunk becomes one batch call, and the limit keeps the load steady.",
+      },
+    ],
   },
   {
     id: "shuffle-a-list",
@@ -414,6 +571,20 @@ static void ShuffleInPlace<T>(List<T> list, Random rng)
 
 // Avoid: O(n log n) and slightly biased on ties
 var bad = list.OrderBy(_ => Random.Shared.Next()).ToList();`,
+    followUps: [
+      {
+        q: "Is Random.Shared safe to use from many threads?",
+        a: "Yes. Random.Shared is thread safe, unlike a Random instance you create yourself. When the shuffle must be secure, such as for a prize draw, use RandomNumberGenerator.Shuffle, which uses a cryptographically secure source.",
+      },
+      {
+        q: "How do you make a shuffle repeatable in a test?",
+        a: "Create a Random with a fixed seed and pass it in, like the rng parameter of the manual method. The same seed gives the same order on every run, which keeps the test stable.",
+      },
+      {
+        q: "How would you pick 3 random items without shuffling the whole list?",
+        a: "Run Fisher Yates for only 3 steps, which leaves a fair sample in the last 3 slots. Copy the list first if it must stay unchanged. If items arrive as a stream and you can't store them all, use reservoir sampling instead.",
+      },
+    ],
   },
   {
     id: "find-all-pairs-with-a-given-sum",
@@ -443,6 +614,21 @@ var pairs = (from i in Enumerable.Range(0, nums.Count)
              from j in Enumerable.Range(i + 1, nums.Count - i - 1)
              where nums[i] + nums[j] == target
              select (nums[i], nums[j])).ToList();`,
+    example: "Say you need two invoices that together match one bank payment. Checking each amount against the amounts you have already seen finds the pair in one pass.",
+    followUps: [
+      {
+        q: "What if you need the indexes, not the values?",
+        a: "Use a Dictionary from value to index instead of a HashSet. When you find the value you need, the dictionary gives you its index right away. This is the classic Two Sum problem, and it stays O(n).",
+      },
+      {
+        q: "How would you find three numbers that add up to the target?",
+        a: "Sort the list, fix each item in turn, and run the two pointer search on the items after it. That costs O(n²), which beats the O(n³) brute force. Skip equal neighbors to avoid repeated triples.",
+      },
+      {
+        q: "Why do reversed pairs collapse into one entry?",
+        a: "Each pair is stored with the smaller value first, so a 4 then 2 and a 2 then 4 become the same tuple. Value tuples compare by their items, so the HashSet treats them as one.",
+      },
+    ],
   },
   {
     id: "flatten-nested-lists",
@@ -451,7 +637,7 @@ var pairs = (from i in Enumerable.Range(0, nums.Count)
     a: [
       "For one level of nesting, call SelectMany(x => x). For any depth, walk the structure with an explicit stack.",
       "SelectMany turns [[1, 2], [3], []] into [1, 2, 3] in O(n) time. The manual version presizes the result with the total count and calls AddRange for each inner list, which avoids regrowing the result. For any depth, like [1, [2, [3]]], you push an enumerator for each inner list onto a stack, so the deepest list is always the one you read next.",
-      "The deep version is O(n) time and O(d) space for depth d. A recursive iterator looks simpler, but each item passes through every nested yield level, which makes it O(n times d), and very deep data can overflow the call stack. Note that List<int> is not an IEnumerable<object>, because covariance only works for reference types, so deep data uses List<object>.",
+      "The deep version is O(n) time and O(d) space for depth d. A recursive iterator looks simpler, but each item passes through every nested yield level, which makes it O(n times d), and very deep data can overflow the call stack. Note that List<int> is not an IEnumerable<object>. Covariance, the rule that lets a List<string> pass as an IEnumerable<object>, only works for reference types, so deep data uses List<object>.",
     ],
     code: `var nested = new List<List<int>> { new() { 1, 2 }, new() { 3 }, new() };
 
@@ -475,6 +661,20 @@ static IEnumerable<int> Flatten(List<object> items)
         else if (e.Current is int n) yield return n;
     }
 }`,
+    followUps: [
+      {
+        q: "Why does a recursive yield cost O(n times d)?",
+        a: "Each level of recursion is its own iterator. An item found at depth d passes up through d yield return statements before the caller sees it. The explicit stack hands each item out directly, so it costs O(1) per item.",
+      },
+      {
+        q: "How would you flatten a menu where each item has child items?",
+        a: "Use the same stack idea. Push the top level items, pop one, yield it, and push its children. You get every node without recursion, which stays safe for deep menus or folder trees.",
+      },
+      {
+        q: "What happens if the nested data contains itself?",
+        a: "A list that contains itself loops forever, because the stack never empties. Keep a HashSet of lists you have already entered, using ReferenceEqualityComparer, and skip any list you meet again.",
+      },
+    ],
   },
   {
     id: "maximum-contiguous-subarray-sum",
@@ -502,6 +702,21 @@ var (_, max) = nums.Skip(1).Aggregate((cur: nums[0], best: nums[0]), (s, x) =>
     int cur = Math.Max(x, s.cur + x);
     return (cur, Math.Max(s.best, cur));
 });`,
+    example: "Think of a chart of daily price changes for a stock. The best run is the stretch of days where buying at the start and selling at the end would have made the most money.",
+    followUps: [
+      {
+        q: "How do you track the start and end index?",
+        a: "Keep a candidate start that moves to i whenever you start fresh. When best improves, save that candidate as the start and i as the end. The cost stays O(n) time and O(1) space.",
+      },
+      {
+        q: "What should an empty list do?",
+        a: "The code reads nums[0], which throws an ArgumentOutOfRangeException on an empty list. Check Count first and return 0, return null, or throw an ArgumentException, whichever the interviewer prefers.",
+      },
+      {
+        q: "Why is this called dynamic programming?",
+        a: "The best sum ending at item i depends only on the best sum ending at the item before it. Kadane keeps just that one value instead of a whole table, which is why space drops to O(1).",
+      },
+    ],
   },
   {
     id: "move-all-zeros-to-the-end",
@@ -531,6 +746,20 @@ var moved = list.Where(x => x != 0).Concat(list.Where(x => x == 0)).ToList();
 // In place with List methods
 int zeros = list.RemoveAll(x => x == 0);
 list.AddRange(Enumerable.Repeat(0, zeros));`,
+    followUps: [
+      {
+        q: "Can you do it with swaps instead of clearing the tail?",
+        a: "Yes. Swap each nonzero item into the slot at the write index. It finishes in one pass with no cleanup step, and it moves the real items, which matters when they are objects rather than plain zeros.",
+      },
+      {
+        q: "Why is it safe to use the span here?",
+        a: "The method only reads and writes slots that already exist, so the list never grows or shrinks while you hold the span. If the code called Add or Remove during the loop, the list could swap its inner array and the span would point at stale data.",
+      },
+      {
+        q: "What if the zeros must go to the front instead?",
+        a: "Run the same idea from the back. The write index starts at the last slot and moves left as you copy nonzero items, then you clear the slots before it. The nonzero items still keep their order.",
+      },
+    ],
   },
 ];
 

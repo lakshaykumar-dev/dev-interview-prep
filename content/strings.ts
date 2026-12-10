@@ -7,7 +7,7 @@ const questions: Question[] = [
     q: "How do you reverse a string in C#?",
     a: [
       "Turn the string into a char array, swap characters from both ends toward the middle, then build a new string from the array.",
-      "Strings in C# are immutable, so you cannot change one in place. You copy the characters into an array, reverse that, and create a new string. For \"hello\" you swap h and o, then e and l, and get \"olleh\".",
+      "Strings in C# are immutable, which means a string can never change after you create it. You copy the characters into an array, reverse that, and create a new string. For \"hello\" you swap h and o, then e and l, and get \"olleh\".",
       "The loop runs in O(n) time and uses O(n) space for the array. In real code you write new string(s.Reverse().ToArray()) or use Array.Reverse, but interviewers usually want the loop first.",
     ],
     code: `static string Reverse(string s)
@@ -27,6 +27,16 @@ Reverse("hello");   // "olleh"
 
 // the short way
 string r = new string("hello".Reverse().ToArray());`,
+    followUps: [
+      {
+        q: "Does this work for emoji or accented characters?",
+        a: "Not always. Most emoji take two char values, called a surrogate pair, and reversing char by char splits them into broken text. For user facing text, reverse by text elements with StringInfo, which keeps each visible character together.",
+      },
+      {
+        q: "Can you avoid the extra char array?",
+        a: "Yes, with string.Create, which hands you a writable span for the new string. You copy the source into that span and call Reverse on it. The string itself is then the only allocation.",
+      },
+    ],
   },
   {
     id: "string-palindrome",
@@ -54,6 +64,16 @@ string r = new string("hello".Reverse().ToArray());`,
 IsPalindrome("racecar");                         // true
 IsPalindrome("A man, a plan, a canal, Panama");  // true
 IsPalindrome("hello");                           // false`,
+    followUps: [
+      {
+        q: "Why not compare the string with a reversed copy?",
+        a: "It works, but it builds a second string, so it costs O(n) extra memory. The version that ignores punctuation would also need a cleaned copy first. The two pointer loop skips unwanted characters on the fly and uses O(1) extra space.",
+      },
+      {
+        q: "Can the current culture change the result?",
+        a: "It can. char.ToLower uses the current culture, and in Turkish the capital I lowers to a dotless i. Use char.ToLowerInvariant when the check must behave the same on every machine.",
+      },
+    ],
   },
   {
     id: "count-vowels-and-consonants",
@@ -77,6 +97,16 @@ IsPalindrome("hello");                           // false`,
 }
 
 Count("Hello World");   // (3, 7)`,
+    followUps: [
+      {
+        q: "What about accented letters like é?",
+        a: "char.IsLetter returns true for é, so this code counts it as a consonant, which is probably wrong. Ask whether the input is plain English. If not, you can call Normalize with NormalizationForm.FormD to split off the accents before counting, or define the vowel set for the language you support.",
+      },
+      {
+        q: "How would you speed this up for very long text?",
+        a: "Put the vowels in a SearchValues<char>, a type .NET 8 added for fast membership checks, and test each char with its Contains method. For a short loop the gain is small, so mention it as an option, not the main answer.",
+      },
+    ],
   },
   {
     id: "character-frequency",
@@ -99,6 +129,16 @@ Frequency("banana");   // b 1, a 3, n 2
 
 // LINQ version
 var linq = "banana".GroupBy(c => c).ToDictionary(g => g.Key, g => g.Count());`,
+    followUps: [
+      {
+        q: "If the input is only lower case English letters, can you skip the dictionary?",
+        a: "Yes. Use an int array of 26 slots and add one at index c minus 'a'. It is faster and uses fixed memory. You can even put the array on the stack with stackalloc.",
+      },
+      {
+        q: "How do you print the counts in order of first appearance?",
+        a: "A Dictionary often enumerates in insertion order when you only add, but the documentation does not promise it. If order matters, keep a separate list of characters as you first see them, or walk the string again and print each char the first time you meet it.",
+      },
+    ],
   },
   {
     id: "reverse-words-in-sentence",
@@ -123,6 +163,16 @@ static string ReverseEachWord(string s) =>
     string.Join(' ', s.Split(' ').Select(w => new string(w.Reverse().ToArray())));
 
 ReverseEachWord("I love code");     // "I evol edoc"`,
+    followUps: [
+      {
+        q: "Can you do it in place, without Split?",
+        a: "On a char array, reverse the whole array, then reverse each word inside it. The words end up in reverse order and each word reads forward again. That uses O(1) extra space besides the array, which is what interviewers want when they ban Split.",
+      },
+      {
+        q: "What about leading, trailing and repeated spaces?",
+        a: "RemoveEmptyEntries drops the empty items that extra spaces create, so the join puts exactly one space between words and none at the ends. If you must keep the original spacing, you need a manual loop instead of Split.",
+      },
+    ],
   },
   {
     id: "check-anagrams",
@@ -152,6 +202,16 @@ IsAnagram("hello", "world");     // false
 // sort and compare
 static bool IsAnagramSorted(string a, string b) =>
     a.Order().SequenceEqual(b.Order());`,
+    followUps: [
+      {
+        q: "How would you speed it up for lower case English letters only?",
+        a: "Replace the dictionary with an int array of 26. Add one for each char of the first string, subtract one for each char of the second, and check that every slot ends at zero. There is no hashing, memory is fixed, and it stays O(n).",
+      },
+      {
+        q: "Should spaces and case count?",
+        a: "Ask first. 'Dormitory' and 'dirty room' are anagrams only if you ignore spaces and case. Clean both strings by dropping anything that is not a letter and lowering the rest, then run the same check.",
+      },
+    ],
   },
   {
     id: "remove-duplicate-characters",
@@ -172,6 +232,16 @@ static bool IsAnagramSorted(string a, string b) =>
 }
 
 RemoveDuplicates("programming");   // "progamin"`,
+    followUps: [
+      {
+        q: "Can you do it without a HashSet?",
+        a: "If the input is ASCII, a bool array of 128 slots works as the seen set and is faster. With no extra structure at all, you check each char against the result built so far, but that costs O(n²).",
+      },
+      {
+        q: "What if only repeats next to each other should go, so 'aabbaa' becomes 'aba'?",
+        a: "Then you don't need a set. Walk the string and append a char only when it differs from the last char you appended. That is O(n) time and needs no memory besides the result.",
+      },
+    ],
   },
   {
     id: "first-non-repeating-character",
@@ -193,6 +263,16 @@ RemoveDuplicates("programming");   // "progamin"`,
 
 FirstUnique("swiss");   // 'w'
 FirstUnique("aabb");    // null`,
+    followUps: [
+      {
+        q: "Can the second pass go over the counts instead of the string?",
+        a: "Only if you also store each char's first index. Then you pick the entry with count 1 and the smallest index. That helps when the string is huge but the set of characters is small.",
+      },
+      {
+        q: "What if characters arrive one at a time and you must answer after each one?",
+        a: "Keep the counts plus a queue of characters in arrival order. After each new char, drop chars from the front of the queue while their count is above 1. The front of the queue is the answer, and an empty queue means there is none.",
+      },
+    ],
   },
   {
     id: "count-words",
@@ -220,6 +300,17 @@ static int CountWordsLoop(string s)
     }
     return count;
 }`,
+    example: "Think of the word counter in a blog editor that updates as you type. It must not count a double space or a trailing new line as extra words.",
+    followUps: [
+      {
+        q: "What counts as a word when there is punctuation, like 'Hello, world!'?",
+        a: "Splitting on whitespace still gives 2, because the comma and the exclamation mark stay attached to the words. If the interviewer wants only runs of letters, count the matches of a word pattern with Regex.Matches, or change the loop to treat anything that is not a letter as a separator.",
+      },
+      {
+        q: "How would you count the words in a 2 GB log file?",
+        a: "Don't load it into one string. Read it with File.ReadLines, which streams the file one line at a time, and add up the count for each line. Memory stays small no matter how big the file is.",
+      },
+    ],
   },
   {
     id: "capitalize-each-word",
@@ -235,6 +326,17 @@ static int CountWordsLoop(string s)
         w.Length == 0 ? w : char.ToUpper(w[0]) + w[1..].ToLower()));
 
 TitleCase("hello wORLD");   // "Hello World"`,
+    example: "Say users type their names as 'jOHN smith' in a sign up form. Title casing before you save gives 'John Smith' on every invoice.",
+    followUps: [
+      {
+        q: "What does ToTitleCase do with 'NASA'?",
+        a: "It leaves it as NASA, because it treats words in all capitals as acronyms. If you want 'Nasa', lower the whole string first and then call ToTitleCase. The result also depends on the culture whose TextInfo you use.",
+      },
+      {
+        q: "What does this code allocate?",
+        a: "The range w[1..] creates a new substring, ToLower creates another, and the concatenation creates a third, so each word costs a few small strings. For a short sentence that is fine. For heavy use, write into one StringBuilder or build the result with string.Create.",
+      },
+    ],
   },
   {
     id: "string-is-numeric",
@@ -253,6 +355,16 @@ IsAllDigits("12a45");   // false
 IsAllDigits("");        // false
 
 if (int.TryParse("2026", out int year)) { /* use year */ }`,
+    followUps: [
+      {
+        q: "Why check the length before calling All?",
+        a: "All returns true when there is nothing to check, because no item fails the test. Without the length check, an empty string would pass as numeric.",
+      },
+      {
+        q: "How would you check a number with a sign or a decimal point, like minus 12.5?",
+        a: "Use decimal.TryParse or double.TryParse with CultureInfo.InvariantCulture, so the dot always means the decimal point. Some cultures use a comma as the decimal separator, so parsing with the current culture can give a different result on another machine.",
+      },
+    ],
   },
   {
     id: "longest-substring-without-repeating",
@@ -279,6 +391,17 @@ if (int.TryParse("2026", out int year)) { /* use year */ }`,
 
 LongestUnique("abcabcbb");   // 3  ("abc")
 LongestUnique("pwwkew");     // 3  ("wke")`,
+    example: "Think of a playlist where you want the longest run of songs with no repeats. When a song comes back, you drop everything up to its earlier play and carry on from there.",
+    followUps: [
+      {
+        q: "Why check that the last index is at least left?",
+        a: "The dictionary keeps old positions from before the window moved. Without the check, a char seen long ago could pull the left edge backwards and break the window. The check ignores positions that already sit outside the window.",
+      },
+      {
+        q: "Can you use a fixed array instead of a dictionary?",
+        a: "Yes, if the input is ASCII. An int array of 128 slots, filled with minus one at the start, stores the last index of each char. It skips hashing and runs faster, and the logic stays the same.",
+      },
+    ],
   },
   {
     id: "string-compression",
@@ -304,6 +427,17 @@ LongestUnique("pwwkew");     // 3  ("wke")`,
 
 Compress("aaabbbbcc");   // "a3b4c2"
 Compress("abc");         // "abc"`,
+    example: "This is run length encoding, the same idea fax machines use for long rows of white pixels. It shrinks data with long repeats and makes varied data bigger.",
+    followUps: [
+      {
+        q: "What if a run is longer than 9, like twelve a's in a row?",
+        a: "Append writes the full number, so you get a12. The decoder then has to read every digit after a letter, not just one. Mention it, because a decoder that reads a single digit breaks on long runs.",
+      },
+      {
+        q: "What if the input contains digits?",
+        a: "Then the output is ambiguous, because 'a3' could mean three a's or the text a3. Ask the interviewer, and if digits are allowed, add a separator or an escape character to the format.",
+      },
+    ],
   },
   {
     id: "string-rotation",
@@ -320,6 +454,16 @@ Compress("abc");         // "abc"`,
 IsRotation("waterbottle", "erbottlewat");   // true
 IsRotation("hello", "lohel");               // true
 IsRotation("hello", "olleh");               // false`,
+    followUps: [
+      {
+        q: "What does this cost?",
+        a: "Doubling the string costs O(n) time and space, and an ordinal Contains is fast in practice. If the interviewer wants a guaranteed O(n) bound for the search, mention KMP, a search algorithm that never steps back in the text.",
+      },
+      {
+        q: "How would you find how many places the string was rotated?",
+        a: "Call IndexOf with StringComparison.Ordinal to find where the second string starts inside the doubled string. That index is the number of places the first string was rotated to the left.",
+      },
+    ],
   },
   {
     id: "longest-common-prefix",
@@ -342,6 +486,17 @@ IsRotation("hello", "olleh");               // false`,
 
 CommonPrefix(["flower", "flow", "flight"]);   // "fl"
 CommonPrefix(["dog", "car"]);                 // ""`,
+    example: "Think of the autocomplete box in your IDE. When every suggestion starts with 'Get', the editor can fill in those three letters for you.",
+    followUps: [
+      {
+        q: "Is there another way to solve it?",
+        a: "Compare all words column by column, checking the first char of every word, then the second, and stop at the first mismatch. Another trick sorts the words and compares only the first and last, since their common prefix is shared by every word in between. Sorting costs more, so it pays off only when it saves many prefix checks.",
+      },
+      {
+        q: "What happens if the array contains an empty string?",
+        a: "The prefix shrinks all the way to empty when that word is checked, because only the empty prefix matches it. Every string starts with the empty string, so the loop then finishes and returns an empty string.",
+      },
+    ],
   },
   {
     id: "valid-parentheses",
@@ -372,6 +527,17 @@ CommonPrefix(["dog", "car"]);                 // ""`,
 IsBalanced("({[]})");   // true
 IsBalanced("(]");       // false
 IsBalanced("((");       // false`,
+    example: "Your code editor runs this check every time it highlights a missing brace. A JSON or XML parser does the same before it trusts the nesting.",
+    followUps: [
+      {
+        q: "Can you do it without a stack if there is only one bracket type?",
+        a: "Yes. Keep a counter, add one for an opening bracket and subtract one for a closing one. If it ever drops below zero or does not end at zero, the string is unbalanced. That needs O(1) extra space.",
+      },
+      {
+        q: "How would you clean up the matching check?",
+        a: "Keep a small dictionary that maps each closing bracket to its opener, or push the expected closer instead of the opener. The check then becomes one comparison, and a new bracket type is one more entry.",
+      },
+    ],
   },
   {
     id: "string-permutations",
@@ -392,6 +558,16 @@ IsBalanced("((");       // false`,
 var all = new List<string>();
 Permute("", "abc", all);
 // abc, acb, bac, bca, cab, cba`,
+    followUps: [
+      {
+        q: "How do you avoid duplicates when letters repeat, like in 'aab'?",
+        a: "Sort the characters first, then at each level skip a character that equals the one you just tried. Collecting results in a HashSet also works and is simpler, but it still does all the duplicate work.",
+      },
+      {
+        q: "What is the space cost?",
+        a: "The recursion goes n levels deep, so the call stack is O(n). Each call also builds new prefix and rest strings. Storing every result takes O(n times n!) memory, so for big inputs you yield results one at a time instead of keeping them all.",
+      },
+    ],
   },
   {
     id: "most-frequent-character",
@@ -410,6 +586,16 @@ Permute("", "abc", all);
 }
 
 MostFrequent("hello world");   // 'l'`,
+    followUps: [
+      {
+        q: "How would you return every character tied for the top count?",
+        a: "Find the max count first, then select every entry with that count. That is two passes over the dictionary, which is still O(k).",
+      },
+      {
+        q: "Should spaces count?",
+        a: "In 'hello world' the space appears once, so it doesn't change the answer, but in a long sentence the space can easily win. Ask, and skip whitespace with char.IsWhiteSpace if it shouldn't count.",
+      },
+    ],
   },
   {
     id: "group-anagrams",
@@ -427,6 +613,21 @@ MostFrequent("hello world");   // 'l'`,
 
 GroupAnagrams(["eat", "tea", "tan", "ate", "nat", "bat"]);
 // [eat, tea, ate], [tan, nat], [bat]`,
+    example: "Think of Scrabble racks. Two players holding the same tiles in a different order have the same rack once each of them sorts their tiles.",
+    followUps: [
+      {
+        q: "How does the counting key work?",
+        a: "Count the 26 letters of each word and turn the counts into a key, such as a string of the counts with a separator between them. Building it costs O(k) per word, so the total drops to O(n times k). Two words share a key only when their letter counts match.",
+      },
+      {
+        q: "Why not use the sorted char array itself as the key?",
+        a: "Arrays compare by reference in .NET, so two arrays with the same letters count as different keys. You need a key that compares by content, such as a string or a tuple. That is why the code builds a new string from the sorted letters.",
+      },
+      {
+        q: "In what order does GroupBy return the groups?",
+        a: "GroupBy returns groups in the order their first word appears, and words inside each group keep their original order. That makes the output predictable, which helps when you compare it in a unit test.",
+      },
+    ],
   },
   {
     id: "longest-palindromic-substring",
@@ -459,6 +660,16 @@ GroupAnagrams(["eat", "tea", "tan", "ate", "nat", "bat"]);
 
 LongestPalindrome("babad");   // "bab"
 LongestPalindrome("cbbd");    // "bb"`,
+    followUps: [
+      {
+        q: "Why do you need two kinds of centers?",
+        a: "An odd length palindrome like 'aba' has one middle character, while an even one like 'abba' has its middle between two characters. If you only expand from characters, you never find 'abba'. Trying both gives about 2n centers in total.",
+      },
+      {
+        q: "Is there a dynamic programming version?",
+        a: "Yes. A table marks whether the substring from i to j is a palindrome, using the rule that the two ends match and the inside is a palindrome. It is also O(n²) time but needs O(n²) memory, so center expansion is the better answer.",
+      },
+    ],
   },
   {
     id: "string-to-integer",
@@ -488,6 +699,20 @@ LongestPalindrome("cbbd");    // "bb"`,
 ToInt("  -42");        // -42
 ToInt("4193 words");   // 4193
 ToInt("99999999999");  // 2147483647`,
+    followUps: [
+      {
+        q: "How would you throw on overflow instead of clamping?",
+        a: "Do the multiply and add inside a checked block, which throws an OverflowException when an int goes out of range. That matches what int.Parse does. Clamping matches the classic LeetCode rule, so ask which one the interviewer wants.",
+      },
+      {
+        q: "Why use a long and check after every digit?",
+        a: "A long holds any int times 10 plus a digit without overflowing, so you can compare with the int limits after each step. Without the early check, a very long input would overflow the long too.",
+      },
+      {
+        q: "What happens with an empty string or just a sign?",
+        a: "The digit loop finds nothing, so the method returns 0. Decide with the interviewer whether that is right or whether you should report bad input, the way int.TryParse does by returning false.",
+      },
+    ],
   },
 ];
 

@@ -7,8 +7,18 @@ const questions: Question[] = [
     q: "What is React and why do teams use it?",
     a: [
       "React is a JavaScript library for building user interfaces out of small, reusable components.",
-      "You describe what the screen should look like for a given state, and React updates the browser for you. You stop writing code that pokes at the DOM by hand.",
+      "You describe what the screen should look like for a given state, and React updates the browser for you. You stop writing code that changes the DOM (the page's element tree) by hand.",
       "Think of it like Razor views that update themselves when data changes. If you know C# classes and methods, a component feels like a method that returns markup.",
+    ],
+    followUps: [
+      {
+        q: "What is the virtual DOM?",
+        a: "The virtual DOM is a light copy of the UI that React keeps in memory as plain objects. When state changes, React builds a new copy, compares it with the old one, and touches the real DOM only where they differ. Real DOM changes are slow, so this saves work.",
+      },
+      {
+        q: "Do you use React on its own or with a framework?",
+        a: "The React team recommends starting with a framework like Next.js or React Router for full apps. They add routing, data loading and server rendering. For a small widget or an internal tool, Vite with plain React is fine.",
+      },
     ],
   },
   {
@@ -25,6 +35,16 @@ const questions: Question[] = [
 function Greeting() {
   return <h1 className="title">Hello {name}</h1>;
 }`,
+    followUps: [
+      {
+        q: "Can a component return more than one root element?",
+        a: "Not directly, because a component returns one value. Wrap the elements in a Fragment, written as empty angle brackets, so you don't add an extra div to the page. Use the long Fragment form when you need a key, like inside a list.",
+      },
+      {
+        q: "Is JSX safe from cross site scripting?",
+        a: "Mostly yes. React escapes any value you put in curly braces, so a script inside a user's name shows as text. The risk comes back if you use dangerouslySetInnerHTML or put user input into an href, so sanitize those.",
+      },
+    ],
   },
   {
     id: "components-and-props",
@@ -42,6 +62,16 @@ function Button({ label, onClick }: ButtonProps) {
 }
 
 <Button label="Save" onClick={() => save()} />;`,
+    followUps: [
+      {
+        q: "What is the children prop?",
+        a: "children holds whatever you put between a component's opening and closing tags. It lets you build wrappers like a Card or a Modal that don't care what goes inside. It works like a slot in Angular.",
+      },
+      {
+        q: "What is prop drilling and how do you avoid it?",
+        a: "Prop drilling means passing a prop through many layers that don't use it, just to reach a deep child. You avoid it with composition, passing whole components as children, or with Context for app wide values. A state library helps when many unrelated parts need the data.",
+      },
+    ],
   },
   {
     id: "state-with-usestate",
@@ -61,6 +91,17 @@ function Button({ label, onClick }: ButtonProps) {
     </button>
   );
 }`,
+    example: "Say you call setCount(count + 1) three times in one click. All three read the same old count, so you get plus one. Calling setCount(c => c + 1) three times gives you plus three.",
+    followUps: [
+      {
+        q: "How do you update an object or array in state?",
+        a: "Create a new one instead of changing the old one. Use spread to copy an object with the changed field, and use map or filter to build a new array. If you mutate in place, React sees the same reference and may skip the render.",
+      },
+      {
+        q: "Is the state update synchronous?",
+        a: "No. The setter schedules a render, so reading the variable right after the call still gives the old value. React also batches several updates from the same event into one render.",
+      },
+    ],
   },
   {
     id: "props-vs-state",
@@ -70,6 +111,16 @@ function Button({ label, onClick }: ButtonProps) {
       "Props come from the parent and are read only, while state lives inside the component and can change.",
       "Picture a coffee order. The customer hands you the order, that's props. The cup you fill up step by step is state.",
       "Data in React flows one way, from parent to child. When two siblings need the same data, you move that state up to their shared parent. People call this lifting state up.",
+    ],
+    followUps: [
+      {
+        q: "Should you copy a prop into state?",
+        a: "Usually no. The state keeps the first value and ignores later changes to the prop, which causes stale data bugs. Read the prop directly, or compute what you need during render. Copy it only when it really is just a starting value, and name it like initialColor to make that clear.",
+      },
+      {
+        q: "What is derived state?",
+        a: "Derived state is a value you can calculate from props or other state, like a filtered list or a total. Don't store it in its own state, because the two can get out of sync. Calculate it during render instead.",
+      },
     ],
   },
   {
@@ -86,6 +137,17 @@ function Button({ label, onClick }: ButtonProps) {
     <li key={user.id}>{user.name}</li>
   ))}
 </ul>`,
+    example: "Picture a to do list where each row has a text box. If you key by index and delete the first row, the text you typed in row two jumps into row one, because React thinks row one still exists.",
+    followUps: [
+      {
+        q: "Can you use Math.random() or a new id as a key?",
+        a: "No. A key that changes on every render makes React throw away and rebuild every item each time. You lose input focus and state, and it is slow. Keys must be stable between renders.",
+      },
+      {
+        q: "Do keys need to be unique across the whole app?",
+        a: "No, only among siblings in the same list. Two different lists can use the same ids. You can also change a component's key on purpose to reset its state, like resetting a form when the user picks another record.",
+      },
+    ],
   },
   {
     id: "handling-events",
@@ -95,6 +157,17 @@ function Button({ label, onClick }: ButtonProps) {
       "You pass a function to a camelCase prop like onClick or onChange.",
       "Pass the function itself, not the result of calling it. Writing onClick={save()} runs save during render, which is a classic bug.",
       "React wraps browser events in a synthetic event object that behaves the same in every browser. You still call e.preventDefault() to stop a form from reloading the page.",
+    ],
+    example: "Writing onClick={save} is like giving a waiter your order to cook later. Writing onClick={save()} is like cooking the meal before you even sit down, every time the page renders.",
+    followUps: [
+      {
+        q: "How do you pass an argument to an event handler?",
+        a: "Wrap the call in an arrow function, like onClick={() => remove(item.id)}. The arrow runs only when the user clicks. Creating a new arrow on each render is fine in almost all cases.",
+      },
+      {
+        q: "Where does React attach event listeners?",
+        a: "Since React 17, React attaches its listeners to the root element of your app, not to each button. Events bubble up to the root, and React then calls your handlers. This lets several React apps live on one page.",
+      },
     ],
   },
   {
@@ -114,6 +187,16 @@ function Button({ label, onClick }: ButtonProps) {
     </div>
   );
 }`,
+    followUps: [
+      {
+        q: "How do you handle many conditions without nested ternaries?",
+        a: "Move the logic out of JSX. Use early returns at the top of the component, or an if statement that picks a variable to render. For many states, a small object that maps a status to a component also reads well.",
+      },
+      {
+        q: "Does hiding a component with a condition keep its state?",
+        a: "No. When a condition removes a component, React unmounts it and throws away its state. If you need to keep the state, hide it with CSS instead or lift the state up to the parent.",
+      },
+    ],
   },
   {
     id: "controlled-vs-uncontrolled",
@@ -131,6 +214,17 @@ function Button({ label, onClick }: ButtonProps) {
     <input value={name} onChange={e => setName(e.target.value)} />
   );
 }`,
+    example: "A controlled input is like a form a clerk fills in for you while you dictate, so they can correct each word. An uncontrolled input is like handing in a paper form, and the clerk reads it only at the end.",
+    followUps: [
+      {
+        q: "Why does React warn that a component is changing an uncontrolled input to be controlled?",
+        a: "It means the value prop started as undefined and later got a real value. React then switches modes, which causes bugs. Start the state with an empty string instead of undefined.",
+      },
+      {
+        q: "How do you read an uncontrolled input's value?",
+        a: "Attach a ref and read ref.current.value, or give the input a name and read it from FormData when the form submits. Use defaultValue to set the starting value instead of value.",
+      },
+    ],
   },
   {
     id: "what-is-useeffect",
@@ -139,11 +233,21 @@ function Button({ label, onClick }: ButtonProps) {
     a: [
       "useEffect runs code after React paints the screen, so you can sync your component with something outside React.",
       "Good uses include subscribing to a socket, setting a timer, or talking to a browser API. The dependency array tells React to rerun the effect only when those values change.",
-      "Interviewers love this follow up. You don't need an effect to compute values from props or state. Just calculate them during render. And for data fetching, prefer a framework loader, a server component, or a library like TanStack Query.",
+      "Interviewers love this next point. You don't need an effect to compute values from props or state. Just calculate them during render. And for data fetching, prefer a framework loader, a server component, or a library like TanStack Query.",
     ],
     code: `useEffect(() => {
   document.title = "Cart (" + count + ")";
 }, [count]);`,
+    followUps: [
+      {
+        q: "What happens with an empty dependency array, and with no array at all?",
+        a: "An empty array runs the effect once after the first render, plus the cleanup on unmount. No array runs it after every render. Leaving out a value the effect uses gives you stale data, so let the hooks lint rule fill in the list.",
+      },
+      {
+        q: "What is the difference between useEffect and useLayoutEffect?",
+        a: "useLayoutEffect runs after React updates the DOM but before the browser paints. Use it when you must measure an element and change the layout without a visible flicker, like placing a tooltip. It blocks painting, so keep it rare.",
+      },
+    ],
   },
   {
     id: "useeffect-cleanup",
@@ -158,6 +262,17 @@ function Button({ label, onClick }: ButtonProps) {
   const id = setInterval(() => setTick(t => t + 1), 1000);
   return () => clearInterval(id);
 }, []);`,
+    example: "Say a chat component subscribes to room 1, then the user switches to room 2. Without cleanup you stay subscribed to both rooms and see messages from the wrong one.",
+    followUps: [
+      {
+        q: "How do you cancel a fetch when the component unmounts?",
+        a: "Create an AbortController inside the effect, pass its signal to fetch, and call abort in the cleanup. The request stops, and you don't set state on a component that is gone. Ignore the abort error that fetch throws.",
+      },
+      {
+        q: "Should you turn off Strict Mode to stop effects running twice?",
+        a: "No. The double run happens only in development and exists to expose missing cleanup. Fix the cleanup instead. In production the effect runs once.",
+      },
+    ],
   },
   {
     id: "what-is-useref",
@@ -178,6 +293,17 @@ function Button({ label, onClick }: ButtonProps) {
     </>
   );
 }`,
+    example: "A ref is like a sticky note on your desk. You can write on it any time, but nobody else in the office gets told about the change, unlike state which announces it and redraws the screen.",
+    followUps: [
+      {
+        q: "Why shouldn't you read or write a ref during render?",
+        a: "Render should be pure, and a ref changes without React knowing. If the UI depends on it, the screen can show old values. Read and write refs in event handlers and effects. If the screen should show the value, use state.",
+      },
+      {
+        q: "When is ref.current null?",
+        a: "A DOM ref is null during the first render, because the element doesn't exist yet. React fills it in after it creates the element, and sets it back to null when the element leaves. That is why you use optional chaining like inputRef.current?.focus().",
+      },
+    ],
   },
   {
     id: "context-api",
@@ -202,6 +328,17 @@ function Toolbar() {
   const theme = use(ThemeContext);
   return <div className={theme}>Tools</div>;
 }`,
+    example: "Context is like the wifi in a house. Every room can connect to it directly, so you don't run a cable from the router through every room to reach the bedroom.",
+    followUps: [
+      {
+        q: "How do you stop Context from causing too many renders?",
+        a: "Split one big context into smaller ones, like separate contexts for the user and the theme. Keep the value object stable so it isn't a new object on every render. For values that change often, a store like Zustand lets each component read only the slice it needs.",
+      },
+      {
+        q: "What happens if a component reads a context with no provider above it?",
+        a: "It gets the default value you passed to createContext. Many teams set the default to null and throw an error in a custom hook when the provider is missing. That catches the mistake early.",
+      },
+    ],
   },
   {
     id: "custom-hooks",
@@ -227,6 +364,16 @@ function Toolbar() {
 
   return online;
 }`,
+    followUps: [
+      {
+        q: "What is the difference between a custom hook and a normal helper function?",
+        a: "A custom hook calls other hooks, like useState or useEffect, so it must follow the rules of hooks. A plain helper that doesn't use hooks should not start with use. Naming it use when it has no hooks only confuses the lint rule and your teammates.",
+      },
+      {
+        q: "How do you test a custom hook?",
+        a: "Use renderHook from React Testing Library. It runs the hook inside a small test component and gives you its result. Wrap updates in act so React finishes rendering before you assert.",
+      },
+    ],
   },
   {
     id: "memo-usememo-usecallback",
@@ -245,6 +392,17 @@ function Toolbar() {
 const handleSelect = useCallback((id: string) => {
   setSelected(id);
 }, []);`,
+    example: "useMemo is like keeping the receipt total on a sticky note. You add up the items again only when the items change, not every time someone looks at the note.",
+    followUps: [
+      {
+        q: "Can using memo or useMemo everywhere hurt?",
+        a: "Yes, a little. Each one costs memory and a dependency check on every render, and the code gets harder to read. Use them when the profiler shows a slow render, or let the React Compiler decide.",
+      },
+      {
+        q: "Does memo compare props deeply?",
+        a: "No. memo does a shallow compare, so it checks each prop with Object.is. A new object or array with the same content still counts as changed. You can pass your own compare function, but stable references are the better fix.",
+      },
+    ],
   },
   {
     id: "rules-of-hooks",
@@ -254,6 +412,17 @@ const handleSelect = useCallback((id: string) => {
       "Call hooks only at the top level of a component or custom hook, and never inside loops, conditions, or nested functions.",
       "React tracks hooks by their call order. If a condition skips one hook, every hook after it reads the wrong slot and your state gets mixed up.",
       "The ESLint plugin for React hooks catches these mistakes for you. The new use API is the one exception, you can call it inside a condition.",
+    ],
+    example: "React tracks hooks like seats in a cinema, by number. If you skip seat 2 one night, everyone after you sits in the wrong seat and gets the wrong ticket.",
+    followUps: [
+      {
+        q: "Can you call a hook inside an event handler?",
+        a: "No. Hooks must run during render, at the top level. Call the hook at the top of the component and use the value or function it returns inside the handler.",
+      },
+      {
+        q: "How do you run a hook only under a condition?",
+        a: "Call the hook every time and put the condition inside it. For example, return early inside the effect body when a flag is false. Or split the conditional part into its own component and render that component conditionally.",
+      },
     ],
   },
   {
@@ -275,6 +444,16 @@ function reducer(state: number, action: Action) {
 }
 
 const [count, dispatch] = useReducer(reducer, 0);`,
+    followUps: [
+      {
+        q: "Why must a reducer be pure?",
+        a: "React may call your reducer more than once, and Strict Mode does so on purpose in development. If the reducer changes outside data or calls an API, those side effects run twice. Return new state from inputs only, and do side work in event handlers or effects.",
+      },
+      {
+        q: "How do you share a reducer's state across many components?",
+        a: "Put the state and dispatch in Context near the top of the tree. Child components then read state or send actions without prop drilling. For large apps, a store like Redux Toolkit or Zustand does this with less boilerplate.",
+      },
+    ],
   },
   {
     id: "state-management-libraries",
@@ -285,6 +464,17 @@ const [count, dispatch] = useReducer(reducer, 0);`,
       "Server data like lists from your API belongs in TanStack Query or a framework's server components. They handle caching, loading states, and refetching for you.",
       "For shared client state, Zustand is small and simple. Redux Toolkit fits large teams that want strict patterns and good dev tools. Plenty of apps need nothing more than useState and Context.",
     ],
+    example: "Say your dashboard shows a customer list from the API and a sidebar open or closed flag. The customer list goes in TanStack Query with caching, and the sidebar flag is plain useState.",
+    followUps: [
+      {
+        q: "What does TanStack Query give you over fetching in useEffect?",
+        a: "It caches responses, removes duplicate requests, refetches stale data and handles retries. It also gives you loading and error flags for free. With useEffect you write all of that by hand and usually get race conditions wrong.",
+      },
+      {
+        q: "When is Redux Toolkit worth it?",
+        a: "Pick it for large apps where many teams share complex client state and want one strict pattern. Its dev tools let you replay every action, which helps debug. For small apps it adds more structure than you need.",
+      },
+    ],
   },
   {
     id: "reconciliation",
@@ -294,6 +484,17 @@ const [count, dispatch] = useReducer(reducer, 0);`,
       "Reconciliation is how React compares the new element tree with the previous one and applies only the differences to the real DOM.",
       "React uses two shortcuts to keep this fast. If an element's type changes, like a div becoming a span, React throws away that whole subtree. For lists, keys tell React which items match up.",
       "The engine behind this is called Fiber. It splits rendering into small units of work so React can pause, give the browser time to handle input, and resume later.",
+    ],
+    example: "Reconciliation is like proofreading a new draft against the old one with track changes. You only retype the words that changed, not the whole document.",
+    followUps: [
+      {
+        q: "Why does changing a component's type reset its state?",
+        a: "React assumes different types make different trees. So if you swap a div for a section, or render a different component at the same spot, React unmounts the old subtree and mounts a fresh one. All state inside is lost.",
+      },
+      {
+        q: "What is the difference between the render phase and the commit phase?",
+        a: "In the render phase React calls your components and works out what changed. It can pause or throw away this work. In the commit phase it applies the changes to the DOM in one go, and then runs effects.",
+      },
     ],
   },
   {
@@ -314,6 +515,16 @@ function App() {
     </Suspense>
   );
 }`,
+    followUps: [
+      {
+        q: "How do you handle an error when a lazy component fails to load?",
+        a: "Wrap the Suspense boundary in an error boundary. If the chunk download fails, the error boundary catches it and shows a retry message. Suspense alone only handles the loading state, not errors.",
+      },
+      {
+        q: "What is the difference between useTransition and Suspense?",
+        a: "Suspense shows a fallback while something loads. useTransition marks an update as non urgent, so React keeps showing the old screen instead of the fallback until the new one is ready. Together they stop a page from flashing a spinner on every tab switch.",
+      },
+    ],
   },
   {
     id: "server-components",
@@ -333,6 +544,17 @@ async function ProductPage({ id }: { id: string }) {
 // AddToCart.tsx
 "use client";
 export function AddToCart({ product }: { product: Product }) { /* ... */ }`,
+    example: "A product page is mostly text and images that never change after load. That part can be a Server Component, and only the Add to Cart button needs to be a Client Component.",
+    followUps: [
+      {
+        q: "Can a Server Component use useState or onClick?",
+        a: "No. Server Components run once on the server and send no JavaScript for themselves, so they can't hold state or handle events. Move that part into a Client Component and render it from the server one.",
+      },
+      {
+        q: "Can a Client Component import a Server Component?",
+        a: "Not by import, because anything a Client Component imports becomes client code too. You can pass a Server Component to it as children or another prop instead. The server renders it, and the Client Component just places it.",
+      },
+    ],
   },
   {
     id: "react-19-actions",
@@ -359,6 +581,16 @@ export function AddToCart({ product }: { product: Product }) { /* ... */ }`,
     </form>
   );
 }`,
+    followUps: [
+      {
+        q: "Do you still need to validate input inside a Server Function?",
+        a: "Yes. A Server Function is a public HTTP endpoint, so anyone can call it with any data. Check the user's session, check their permissions and validate the input, just like in an ASP.NET Core controller.",
+      },
+      {
+        q: "How does useOptimistic work?",
+        a: "You give it the current state and an update function. While the action runs, the UI shows the optimistic value, like a new comment already in the list. When the action ends, React swaps in the real state, so a failure rolls it back.",
+      },
+    ],
   },
   {
     id: "react-performance",
@@ -368,6 +600,17 @@ export function AddToCart({ product }: { product: Product }) { /* ... */ }`,
       "Measure first with the React DevTools Profiler, then fix the slow part you actually find.",
       "Common fixes are keeping state close to where you use it, splitting large components, virtualizing long lists with a library like TanStack Virtual, and lazy loading heavy pages. useTransition marks slow updates as low priority so typing stays smooth.",
       "Turn on the React Compiler to handle most memoization automatically. Then check your bundle size, because shipping too much JavaScript hurts more than a few extra renders.",
+    ],
+    example: "Say typing in a search box feels slow. The profiler shows the whole page renders on each key, because the search text lives in the top level App. You move that state into the search component, and only it renders now.",
+    followUps: [
+      {
+        q: "What does the React Compiler actually do?",
+        a: "It runs at build time and adds memoization to your components and hooks for you. It skips work when inputs haven't changed, much like hand written memo, useMemo and useCallback. It only works if your code follows the rules of React, like pure components.",
+      },
+      {
+        q: "What is useDeferredValue?",
+        a: "useDeferredValue gives you a copy of a value that lags behind during busy moments. You use it to render a heavy list from the deferred value while the input stays responsive. It is useful when you don't control the code that sets the state.",
+      },
     ],
   },
   {
@@ -384,6 +627,16 @@ export function AddToCart({ product }: { product: Product }) { /* ... */ }`,
   await userEvent.click(screen.getByRole("button"));
   expect(screen.getByRole("button")).toHaveTextContent("Clicked 1 times");
 });`,
+    followUps: [
+      {
+        q: "What is the difference between getBy, queryBy and findBy?",
+        a: "getBy throws if the element is missing, so use it when you expect it. queryBy returns null, which you use to check that something is not there. findBy returns a promise and waits, which you use for things that appear after an async update.",
+      },
+      {
+        q: "Should you use snapshot tests?",
+        a: "Use them sparingly. Big snapshots break on every small markup change, and people approve the new snapshot without reading it. Explicit checks on text and roles tell you much more.",
+      },
+    ],
   },
 ];
 

@@ -7,7 +7,7 @@ const questions: Question[] = [
     q: "What is the difference between an array, an ArrayList, and a List<T> in C#?",
     a: [
       "An array has a fixed size and one element type, ArrayList grows but stores everything as object, and List<T> grows while keeping full type safety.",
-      "Think of an array as an egg carton with a set number of slots. ArrayList is a bag that holds anything, so you cast on the way out and value types get boxed. List<T> is a bag that only accepts one kind of item and resizes itself by doubling its inner array.",
+      "Think of an array as an egg carton with a set number of slots. ArrayList is a bag that holds anything, so you cast on the way out and value types get boxed, which means each one is wrapped in an object on the heap. List<T> is a bag that only accepts one kind of item and resizes itself by doubling its inner array.",
       "Today you use arrays for fixed size or performance critical data and List<T> for almost everything else. ArrayList is legacy from .NET 1.0 and you should not write new code with it. Reads by index are O(1) for all three, and adding to the end of a List<T> is O(1) on average.",
     ],
     code: `int[] fixedSize = new int[3];      // size never changes
@@ -21,6 +21,16 @@ int first = (int)old[0]!;          // cast needed
 List<int> modern = [10, 20];       // collection expression
 modern.Add(30);                    // grows on its own
 int sum = modern[0] + modern[2];   // no cast, no boxing`,
+    followUps: [
+      {
+        q: "Why does List<T> double its capacity instead of growing by one?",
+        a: "Growing by one would copy the whole inner array on every add, so n adds would cost O(n²). Doubling makes copies rare, so the total work for n adds stays O(n) and each add is O(1) on average. If you know the final size, pass it to the constructor and skip the copies entirely.",
+      },
+      {
+        q: "When would you pick an array over a List<T> in real code?",
+        a: "Pick an array when the size is fixed and known, such as a buffer, a lookup table, or a result that never grows afterwards. Arrays have slightly less overhead per access and work directly with Span<T>. For anything that grows, List<T> is simpler, and CollectionsMarshal.AsSpan still gives you a span over it.",
+      },
+    ],
   },
   {
     id: "reverse-an-array",
@@ -41,6 +51,16 @@ int sum = modern[0] + modern[2];   // no cast, no boxing`,
         right--;
     }
 }`,
+    followUps: [
+      {
+        q: "What happens if the array is empty or has one element?",
+        a: "Nothing breaks. With zero or one element, left is never less than right, so the loop never runs and the array stays as it is. Say this out loud, because interviewers like to hear that you checked the edge cases.",
+      },
+      {
+        q: "How would you return a reversed copy and leave the original alone?",
+        a: "Allocate a new array of the same length and fill it from the back, so slot i gets the value at length minus 1 minus i. That costs O(n) extra space. With LINQ, arr.AsEnumerable().Reverse().ToArray() does the same job.",
+      },
+    ],
   },
   {
     id: "array-palindrome",
@@ -62,6 +82,16 @@ int sum = modern[0] + modern[2];   // no cast, no boxing`,
     }
     return true;
 }`,
+    followUps: [
+      {
+        q: "Can you write it with recursion?",
+        a: "Yes. Compare the two ends, then call the method again with left plus 1 and right minus 1, and stop when the pointers meet. It is still O(n) time, but it uses O(n) stack space, so the loop is the better answer for large arrays.",
+      },
+      {
+        q: "Is there a one line version in .NET?",
+        a: "You can compare the array with a reversed copy using SequenceEqual, but that allocates the copy. The two pointer loop does the same job with no extra memory, so offer the one liner only as the quick version.",
+      },
+    ],
   },
   {
     id: "find-missing-number",
@@ -82,6 +112,16 @@ int sum = modern[0] + modern[2];   // no cast, no boxing`,
 }
 
 // FindMissing([1, 2, 4, 5]) returns 3`,
+    followUps: [
+      {
+        q: "How does the XOR trick work?",
+        a: "XOR of a number with itself is 0, and XOR with 0 leaves a number unchanged. If you XOR every number from 1 to N and every value in the array, each present number shows up twice and cancels out. Only the missing number is left, and there is no overflow because XOR never makes the value bigger.",
+      },
+      {
+        q: "What if two numbers are missing?",
+        a: "One equation can't solve for two unknowns. The simple fix marks each number in a bool array of size N + 1 and collects the unmarked slots, at O(n) extra space. For O(1) space, use both the sum and the sum of squares to get two equations, or XOR everything and split the numbers into two groups by one set bit.",
+      },
+    ],
   },
   {
     id: "remove-duplicates-from-array",
@@ -104,6 +144,17 @@ int sum = modern[0] + modern[2];   // no cast, no boxing`,
 }
 
 // Or simply arr.Distinct().ToArray()`,
+    example: "Say a CSV import gives you customer ids with repeats, and you want to email each customer once. Running the ids through a set before you send means nobody gets two emails.",
+    followUps: [
+      {
+        q: "How do you do it in place on a sorted array?",
+        a: "Keep a write index that starts at 1. Walk the array, and whenever the current value differs from the last value you wrote, copy it to the write index and move that index forward. The slots before the write index hold the unique values, in O(n) time and O(1) extra space.",
+      },
+      {
+        q: "Does Distinct keep the original order?",
+        a: "In practice it does, because it yields each value the first time it sees it, so [3, 1, 3, 2] gives [3, 1, 2]. The documentation still calls the result unordered. If order is part of the contract, the explicit HashSet loop makes it obvious to the next reader.",
+      },
+    ],
   },
   {
     id: "count-element-frequency",
@@ -126,6 +177,16 @@ int sum = modern[0] + modern[2];   // no cast, no boxing`,
 
 // .NET 9 and later
 var counts = new[] { "a", "b", "a" }.CountBy(x => x);`,
+    followUps: [
+      {
+        q: "How would you find the 3 most frequent values?",
+        a: "Count with a dictionary first. Then either sort the entries by count and take 3, which is O(k log k), or keep a PriorityQueue that never holds more than 3 entries, which is O(k log 3). With LINQ you write counts.OrderByDescending(p => p.Value).Take(3).",
+      },
+      {
+        q: "What if the values are small integers, like ages from 0 to 120?",
+        a: "Use an int array of 121 slots instead of a dictionary and add one at the index of each age. That skips hashing completely and uses less memory. This is the same idea behind counting sort.",
+      },
+    ],
   },
   {
     id: "resize-array-csharp",
@@ -146,6 +207,16 @@ static int[] Grow(int[] old, int newSize)
     Array.Copy(old, bigger, Math.Min(old.Length, newSize));
     return bigger;
 }`,
+    followUps: [
+      {
+        q: "Why is the ref keyword needed?",
+        a: "Array.Resize creates a new array, so it has to change which array your variable points at. Without ref, the method would get a copy of the reference and your variable would still point at the old array. With ref, it updates your variable directly.",
+      },
+      {
+        q: "What happens when you shrink an array with Array.Resize?",
+        a: "It creates a smaller array and copies only as many elements as fit, so the values at the end are lost. The old array stays as it was, and the garbage collector frees it once nothing references it.",
+      },
+    ],
   },
   {
     id: "binary-search",
@@ -168,6 +239,16 @@ static int[] Grow(int[] old, int newSize)
     }
     return -1;
 }`,
+    followUps: [
+      {
+        q: "What does the negative number from Array.BinarySearch tell you?",
+        a: "When the value is missing, it returns the bitwise complement of the index where the value would go. Apply the tilde operator to the result and you get that insertion point. You can then insert the value and keep the array sorted.",
+      },
+      {
+        q: "How do you find the first occurrence when the array has duplicates?",
+        a: "When you find a match, record the index and keep searching the left half instead of returning. The loop ends when low passes high, and the last index you recorded is the first occurrence. It is still O(log n).",
+      },
+    ],
   },
   {
     id: "intersection-of-two-arrays",
@@ -189,6 +270,17 @@ static int[] Grow(int[] old, int newSize)
     }
     return [.. result];
 }`,
+    example: "Say you have the product ids in a customer's wishlist and the ids that are on sale today. The intersection tells you which wishlist items to put in a sale alert email.",
+    followUps: [
+      {
+        q: "What if both arrays are already sorted?",
+        a: "Use two pointers, one per array. If the values match, record the value and move both pointers, otherwise move the pointer at the smaller value. This runs in O(n + m) time with O(1) extra space besides the result.",
+      },
+      {
+        q: "What if one array is huge and the other is tiny?",
+        a: "Put the tiny array in the set and stream through the huge one, so memory stays small. If the huge array is sorted, you can binary search it for each tiny value instead, which costs O(m log n) and can beat a full scan.",
+      },
+    ],
   },
   {
     id: "first-non-repeating-element",
@@ -210,6 +302,16 @@ static int[] Grow(int[] old, int newSize)
 
     return null;   // every element repeats
 }`,
+    followUps: [
+      {
+        q: "Can the second pass go over the dictionary instead of the array?",
+        a: "Only if you also store the first index of each value while counting. Then you pick the entry with count 1 and the smallest index. That helps when the array is far bigger than the number of distinct values.",
+      },
+      {
+        q: "What if the values arrive as a stream?",
+        a: "Keep the counts plus a queue of values in arrival order. When a value arrives, add it to the queue if it is new, then drop values from the front while their count is above 1. The front of the queue is always the current answer.",
+      },
+    ],
   },
   {
     id: "flatten-2d-array",
@@ -233,6 +335,17 @@ static int[] Grow(int[] old, int newSize)
 // Jagged version
 int[][] jagged = [[1, 2], [3, 4, 5]];
 int[] flat2 = jagged.SelectMany(row => row).ToArray();`,
+    example: "Think of a cinema seat map with rows and seats. Numbering every seat from 1 to the total, row by row, is exactly what flattening does.",
+    followUps: [
+      {
+        q: "How do you go back from a flat index to a row and column?",
+        a: "Divide the index by the column count to get the row, and take the remainder to get the column. In a grid with 3 columns, index 4 is row 1, column 1. Math.DivRem gives you both numbers in one call.",
+      },
+      {
+        q: "How would you make the jagged version faster?",
+        a: "Sum the row lengths first so you can create the result array at its final size. Then copy each row with CopyTo or Array.Copy, which moves whole blocks and beats copying one cell at a time. It is still O(total elements) time and space.",
+      },
+    ],
   },
   {
     id: "pairs-with-given-sum",
@@ -257,6 +370,17 @@ int[] flat2 = jagged.SelectMany(row => row).ToArray();`,
 }
 
 // PairsWithSum([2, 7, 4, 5, 3], 9) gives (2, 7) and (4, 5)`,
+    example: "Say a gift card is worth exactly 50 and you want two items that use it up. Checking each price against the prices you have already seen finds the pair in one pass through the catalog.",
+    followUps: [
+      {
+        q: "How does the sorted two pointer version work?",
+        a: "Start one pointer at each end. If the sum is too small, move the left pointer right, and if it is too big, move the right pointer left. When it matches, record the pair and move both. Sorting first makes the whole thing O(n log n).",
+      },
+      {
+        q: "How do you report each pair only once when the array has duplicates?",
+        a: "Store each pair as smaller value first in a second HashSet, so repeats collapse into one entry. If you need every index pair instead, keep a dictionary of counts and add one pair for each earlier match.",
+      },
+    ],
   },
   {
     id: "jagged-vs-multidimensional-arrays",
@@ -280,6 +404,16 @@ int[][] jagged =
 ];
 jagged[1][3] = 9;
 int[] secondRow = jagged[1];       // a real int[] you can pass around`,
+    followUps: [
+      {
+        q: "Which one would you use for a game board or an image?",
+        a: "For a fixed size like a chess board, int[,] is clear and fits well. For hot loops over large images, many .NET developers use one flat array and compute the index as row times width plus column. That is one block of memory and the fastest to walk.",
+      },
+      {
+        q: "Can a row in a jagged array be null?",
+        a: "Yes. Writing new int[3][] gives you three null rows until you assign each one. Reading a row you never set throws a NullReferenceException, so fill every row or check for null first.",
+      },
+    ],
   },
   {
     id: "sort-custom-objects",
@@ -288,7 +422,7 @@ int[] secondRow = jagged[1];       // a real int[] you can pass around`,
     a: [
       "Tell the sort how to compare two objects. You pass a lambda to Array.Sort or List.Sort, use LINQ OrderBy, or make the class implement IComparable<T>.",
       "Say you have people with ages 30, 25, and 35. Calling Sort with (a, b) => a.Age.CompareTo(b.Age) orders them 25, 30, 35. CompareTo returns a negative number, zero, or a positive number, and the sort uses that to decide which goes first.",
-      "Array.Sort and List.Sort sort in place in O(n log n) time but are not stable, so equal items can swap places. OrderBy with ThenBy returns a new sorted sequence and is stable. Pick OrderBy when you need a tie breaker or must keep the original intact.",
+      "Array.Sort and List.Sort sort in place in O(n log n) time but are not stable, which means items that compare equal can end up in a different order than before. OrderBy with ThenBy returns a new sorted sequence and is stable. Pick OrderBy when you need a tie breaker or must keep the original intact.",
     ],
     code: `record Person(string Name, int Age);
 
@@ -302,6 +436,17 @@ var sorted = people
     .OrderBy(p => p.Age)
     .ThenBy(p => p.Name)
     .ToArray();`,
+    example: "Think of an orders page in an admin tool, sorted by date and then by order number for orders placed on the same day. The order number is your tie breaker.",
+    followUps: [
+      {
+        q: "When would you implement IComparable<T> instead of passing a lambda?",
+        a: "Implement IComparable<T> when the type has one natural order everyone expects, like a version number or a money amount. Pass a lambda or an IComparer<T> when the order depends on the screen, such as by name here and by date there. A type can have both.",
+      },
+      {
+        q: "How do you sort in descending order?",
+        a: "With LINQ, call OrderByDescending. With Sort, swap the arguments in the lambda so you compare b to a. Avoid negating the result of CompareTo, because negating int.MinValue overflows.",
+      },
+    ],
   },
   {
     id: "array-operations-time-complexity",
@@ -323,6 +468,16 @@ var list = new List<int>(arr);
 list.Add(9);                            // O(1) on average
 list.Insert(0, 7);                      // O(n), shifts everything
 list.RemoveAt(0);                       // O(n), shifts everything`,
+    followUps: [
+      {
+        q: "Why is removing the last item of a List<T> cheap but removing the first expensive?",
+        a: "Removing the last item only lowers the count, so it is O(1). Removing the first item shifts every other item one slot left, which is O(n). If you add and remove at the front a lot, use a Queue<T> or a LinkedList<T> instead.",
+      },
+      {
+        q: "What does amortized O(1) mean?",
+        a: "It means the average cost per operation over many operations. Most adds are cheap, and the rare add that doubles the array is expensive. Spread across all the adds, the cost per add stays constant.",
+      },
+    ],
   },
   {
     id: "rotate-array-by-k",
@@ -344,6 +499,21 @@ list.RemoveAt(0);                       // O(n), shifts everything`,
 }
 
 // [1, 2, 3, 4, 5] with k = 2 becomes [4, 5, 1, 2, 3]`,
+    example: "Think of a round table where everyone moves two seats to the right. Each person keeps their neighbors, and the two people at the end wrap around to the start.",
+    followUps: [
+      {
+        q: "How would you rotate left instead of right?",
+        a: "Rotating left by K is the same as rotating right by n minus K. You can also change the order of the steps. Reverse the first K, reverse the rest, then reverse the whole array.",
+      },
+      {
+        q: "What happens if K is negative?",
+        a: "In C# the remainder keeps the sign of the left side, so a negative K stays negative after the modulo and Array.Reverse throws. Treat a negative K as a left rotation, or normalize it by adding n to the remainder and taking the modulo again.",
+      },
+      {
+        q: "Is there a simpler version if extra memory is fine?",
+        a: "Yes. Create a new array and put the element at index i into index (i + K) mod n. It is O(n) time and O(n) extra space and much easier to explain. Bring up the reversal trick when the interviewer asks for O(1) space.",
+      },
+    ],
   },
   {
     id: "majority-element",
@@ -366,6 +536,17 @@ list.RemoveAt(0);                       // O(n), shifts everything`,
 }
 
 // MajorityElement([2, 2, 1, 1, 2]) returns 2`,
+    example: "Think of an election where every vote for someone else cancels one vote for the current leader. A person with more than half of all votes is still standing when the counting ends.",
+    followUps: [
+      {
+        q: "Why do you need the second pass?",
+        a: "Boyer Moore always ends with some candidate, even when no value is a majority. For [1, 2, 3] it returns 3, which is wrong. Counting the candidate in a second pass confirms it, and the total cost stays O(n).",
+      },
+      {
+        q: "How would you find every value that appears more than n/3 times?",
+        a: "At most two values can pass that bar, so keep two candidates and two counters. When a value matches neither candidate and both counters are above zero, lower both. A second pass checks both candidates, and it stays O(n) time and O(1) space.",
+      },
+    ],
   },
   {
     id: "kadane-maximum-subarray-sum",
@@ -388,6 +569,21 @@ list.RemoveAt(0);                       // O(n), shifts everything`,
 }
 
 // MaxSubarraySum([2, -3, 4, -1, 2]) returns 5`,
+    example: "Think of daily profit and loss for a shop. Kadane finds the run of days with the biggest total profit, and it drops a losing stretch as soon as starting fresh would do better.",
+    followUps: [
+      {
+        q: "How do you return the subarray itself, not just the sum?",
+        a: "Track a start index that moves to i whenever you start fresh. Each time best improves, save that start and the current i as the best range. Time stays O(n) and space stays O(1).",
+      },
+      {
+        q: "What should happen with an empty array?",
+        a: "The code reads arr[0], so an empty array throws an IndexOutOfRangeException. Agree with the interviewer whether to return 0, return null, or throw an ArgumentException with a clear message, and check the length first.",
+      },
+      {
+        q: "What about the circular version, where the subarray can wrap around the end?",
+        a: "Run Kadane once for the max and once for the min subarray. The best wrapping sum is the total minus that min. Return the larger of the two, except when every number is negative, where you return the plain max.",
+      },
+    ],
   },
   {
     id: "maximum-product-subarray",
@@ -413,6 +609,16 @@ list.RemoveAt(0);                       // O(n), shifts everything`,
 }
 
 // MaxProduct([2, 3, -2, 4]) returns 6`,
+    followUps: [
+      {
+        q: "Why doesn't plain Kadane work for products?",
+        a: "With sums, a negative running total is never worth keeping. With products, a very negative running value can become the largest after one more negative number. That is why you keep the min as well as the max.",
+      },
+      {
+        q: "What about overflow?",
+        a: "Products grow fast, so a few large numbers overflow an int. Use long, or double if values can be big, and ask the interviewer about the input range. Wrapping the math in checked gives you an exception instead of a silent wrong answer.",
+      },
+    ],
   },
   {
     id: "fisher-yates-shuffle",
@@ -435,6 +641,16 @@ list.RemoveAt(0);                       // O(n), shifts everything`,
 // .NET 8 and later has it built in
 int[] deck = [1, 2, 3, 4, 5];
 Random.Shared.Shuffle(deck);`,
+    followUps: [
+      {
+        q: "How would you test that a shuffle is fair?",
+        a: "Shuffle a small array like [1, 2, 3] many thousands of times and count how often each of the 6 orders shows up. Each count should land close to one sixth of the runs. A biased shuffle shows clear gaps, with some orders appearing far more often than others.",
+      },
+      {
+        q: "How do you pick 5 random winners without shuffling the whole array?",
+        a: "Run Fisher Yates for only 5 steps. Each step swaps a random pick from the remaining range into place, so the last 5 slots hold a fair random sample, at O(k) cost. Random.GetItems in .NET 8 is not the same thing, because it picks with replacement and can repeat items.",
+      },
+    ],
   },
 ];
 

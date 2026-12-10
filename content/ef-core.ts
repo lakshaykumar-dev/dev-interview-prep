@@ -26,6 +26,11 @@ await using var cmd = new SqlCommand(
     "SELECT COUNT(*) FROM Orders WHERE CustomerId = @id", conn);
 cmd.Parameters.AddWithValue("@id", customerId);
 var count = (int)(await cmd.ExecuteScalarAsync())!;`,
+    example: "Think of EF Core as a car with an automatic gearbox, Dapper as a manual, and ADO.NET as building the gearbox yourself. Most trips are fine in the automatic, but a race needs more control.",
+    followUps: [
+      { q: "Can you use EF Core and Dapper in the same app?", a: "Yes. Use EF Core for writes and most reads, and Dapper for a few heavy reports. Get the connection from the context with Database.GetDbConnection so both share it, and pass the current transaction to Dapper when they must commit together." },
+      { q: "Is EF Core still much slower than Dapper?", a: "For simple queries the gap is small in recent versions, especially with AsNoTracking and projections. Most slowness comes from the SQL itself, like missing indexes or N+1 loops, not from the mapper. Measure your own case with BenchmarkDotNet before you switch." },
+    ],
   },
   {
     id: "dbcontext-and-its-lifetime",
@@ -52,6 +57,11 @@ public class ReportJob(IDbContextFactory<ShopContext> factory)
         var open = await db.Orders.CountAsync(o => o.IsOpen, ct);
     }
 }`,
+    example: "Think of a DbContext as a shopping cart. You fill it during one visit, check out with SaveChanges, then leave it behind. Nobody keeps the same cart for a week.",
+    followUps: [
+      { q: "Why can't you inject a DbContext into a singleton?", a: "The singleton would capture one context and share it across every request and thread. That breaks thread safety, and the tracker keeps growing forever. Inject IDbContextFactory or IServiceScopeFactory and create a short lived context for each operation." },
+      { q: "Is creating a new DbContext for every request expensive?", a: "No. Creating a context is cheap, and the database connection comes from the ADO.NET connection pool. EF Core builds the model once per app and caches it. For very high traffic you can add DbContext pooling, but most apps never need it." },
+    ],
   },
   {
     id: "code-first-vs-database-first",
@@ -70,6 +80,11 @@ dotnet ef dbcontext scaffold "Name=ConnectionStrings:Shop" \\
 # Code first: change your classes, then
 dotnet ef migrations add AddProductSku
 dotnet ef database update`,
+    example: "Code first is like drawing a house plan and letting the builder follow it. Database first is buying a house that already stands and drawing the plan from what is there.",
+    followUps: [
+      { q: "Can you move from database first to code first later?", a: "Yes. Scaffold the existing database once, add an initial migration, and mark it as already applied, for example by emptying its Up method before the first update and then restoring it. From then on you change the classes and add migrations as normal." },
+      { q: "Can you change what scaffolding generates?", a: "Yes. Since EF Core 7 you can add T4 templates to your project through the EF Core templates package and change how the entities and the context get generated. Scaffold options also let you pick only some tables or keep the database names exactly as they are." },
+    ],
   },
   {
     id: "loading-related-data",
@@ -102,6 +117,11 @@ public class Customer
     public int Id { get; set; }
     public virtual ICollection<Order> Orders { get; set; } = [];
 }`,
+    example: "Eager loading is packing everything for a trip in one suitcase. Explicit loading is deciding at the hotel that you need your coat and fetching it once. Lazy loading is going home every time you need another sock.",
+    followUps: [
+      { q: "What is the N+1 problem, and how do you spot it?", a: "You run one query for a list, then one more query per item for its related data, so 100 orders cost 101 queries. You spot it in the SQL logs, where the same query repeats with different IDs, or in the dependency counts in Application Insights. Fix it with Include or a Select projection that pulls everything in one go." },
+      { q: "Why is lazy loading risky in an API that returns entities?", a: "The JSON serializer touches every navigation property, and each touch can fire a query, so it may walk the whole graph or loop on cycles. If the context is already disposed, you get an exception instead. Return DTOs built with Select so the shape is fixed." },
+    ],
   },
   {
     id: "linq-where-select-selectmany",
@@ -122,6 +142,11 @@ var allOrders = customers.SelectMany(c => c.Orders);  // flatten
 var lines = customers.SelectMany(
     c => c.Orders,
     (c, o) => new { c.Name, o.Id, o.Total });`,
+    example: "Picture a box of lunch bags. Where keeps only the bags with sandwiches, Select takes the apple out of each bag, and SelectMany tips every bag out onto one table.",
+    followUps: [
+      { q: "Do these operators run right away?", a: "No, they use deferred execution. They build a pipeline that runs only when you loop over it or call something like ToList or Count. On an IQueryable, EF Core turns the whole chain into one SQL query at that moment." },
+      { q: "How does EF Core translate SelectMany?", a: "Over a collection navigation it becomes a join, usually an INNER JOIN from customers to orders. Add DefaultIfEmpty inside it and it becomes a LEFT JOIN, which keeps customers that have no orders." },
+    ],
   },
   {
     id: "first-vs-single-vs-firstordefault",
@@ -144,6 +169,11 @@ var product = await db.Products.FindAsync(42); // tracker first, then SQL
 
 // In memory, .NET 6+ lets you pick the fallback value
 var firstEven = numbers.FirstOrDefault(n => n % 2 == 0, -1);`,
+    example: "A lookup by passport number should find exactly one person, so Single fits. Picking the latest story from a news feed is a First with an OrderBy.",
+    followUps: [
+      { q: "Is Single slower than First?", a: "Slightly, because Single asks the database for up to two rows to prove there is only one. On a column with a unique index the difference is tiny. Choose by meaning, and use Single when a duplicate would be a data bug you want to hear about." },
+      { q: "What does FirstOrDefault return for a list of ints with no match?", a: "It returns default, which is 0 for int, so you cannot tell a real 0 from no match. Use the overload that takes a fallback value, like the example with minus one, or project to a nullable int so an empty result becomes null." },
+    ],
   },
   {
     id: "any-vs-count-and-distinct",
@@ -166,6 +196,10 @@ var cities = await db.Customers.Select(c => c.City).Distinct().ToListAsync();
 
 // In memory, one item per email
 var unique = users.DistinctBy(u => u.Email.ToLowerInvariant()).ToList();`,
+    followUps: [
+      { q: "How do you make Distinct work for your own class?", a: "Override Equals and GetHashCode together, or implement IEquatable<T>. You can also pass an IEqualityComparer to Distinct. The easiest fix is often to make the type a record, which gives you value equality for free." },
+      { q: "Does it matter whether you call Any on a List?", a: "Not much for speed, because Any checks the count directly on collections it recognises. Reading Count or Length is still clearer and skips the call, and the CA1860 analyzer in .NET suggests that change for you." },
+    ],
   },
   {
     id: "linq-query-syntax-vs-method-syntax",
@@ -190,6 +224,10 @@ var q2 = orders
     .Select(x => new { x.c.Name, total = x.o.Lines.Sum(l => l.Price * l.Quantity) })
     .Where(x => x.total > 100)
     .OrderByDescending(x => x.total);`,
+    followUps: [
+      { q: "Is one syntax faster than the other?", a: "No. The compiler rewrites query syntax into the same method calls, so the result and the SQL are identical. Pick whichever reads better for that query." },
+      { q: "What does the let keyword turn into?", a: "The compiler adds a Select that creates an anonymous object holding the original item and the new value, and later clauses read from that object. EF Core still translates this to SQL, usually as a computed expression inside the query." },
+    ],
   },
   {
     id: "entity-states-and-disconnected-updates",
@@ -213,6 +251,11 @@ await db.SaveChangesAsync();
 // Update() marks every column as modified
 db.Update(fullProductFromClient);
 await db.SaveChangesAsync();`,
+    example: "The change tracker works like a class register. Each student is marked present, new, changed or leaving, and at the end of the day the office acts on every mark in one go.",
+    followUps: [
+      { q: "How do you delete an entity you never loaded?", a: "Attach a stub with just the key and call Remove, and EF Core sends a DELETE by key with no SELECT first. Or skip the tracker completely with a Where on the key and ExecuteDeleteAsync. Both avoid a wasted read." },
+      { q: "How do you apply a PATCH request that changes only a few fields?", a: "Load the entity, copy over only the fields the client sent, and call SaveChanges. EF Core compares against its snapshot and updates only the columns that really changed. This keeps your business rules in play, which a blind Update would skip." },
+    ],
   },
   {
     id: "tracking-vs-no-tracking-queries",
@@ -239,6 +282,11 @@ var orders = await db.Orders
     .Include(o => o.Customer)
     .AsNoTrackingWithIdentityResolution()
     .ToListAsync();`,
+    example: "A tracked query is like borrowing a library book with your name on the card. AsNoTracking is reading it in the shop, faster, with nothing to sign or return.",
+    followUps: [
+      { q: "What happens if you change an entity from a no tracking query and call SaveChanges?", a: "Nothing gets saved, because the context does not know the entity exists. You have to Attach or Update it first, or load it again with tracking. This is a common bug right after a team switches the default to NoTracking." },
+      { q: "Does AsNoTracking help when you project with Select?", a: "Not for DTOs, because a projection into a DTO is never tracked anyway. It does matter if the projection returns entity instances, since EF Core tracks those. For full entities it makes the biggest difference." },
+    ],
   },
   {
     id: "linq-groupby-and-join",
@@ -270,6 +318,11 @@ var left = from c in db.Customers
            join n in db.Notes on c.Id equals n.CustomerId into notes
            from n in notes.DefaultIfEmpty()
            select new { c.Name, Note = n == null ? null : n.Text };`,
+    example: "GroupBy is like sorting letters into pigeonholes by street and counting each pile. Join is matching each parcel to its customer by the address on the label.",
+    followUps: [
+      { q: "How do you keep only groups that pass a condition, like customers with more than five orders?", a: "Add a Where after GroupBy that uses an aggregate, such as the group count being greater than five. EF Core translates it into a HAVING clause, so the database does the filtering." },
+      { q: "Is there a simpler way to write a left join in newer versions?", a: "Yes. .NET 10 adds LeftJoin and RightJoin operators to LINQ, and EF Core 10 translates them straight to LEFT JOIN and RIGHT JOIN. You no longer need the GroupJoin, SelectMany and DefaultIfEmpty pattern from the example, though it still works on older versions." },
+    ],
   },
   {
     id: "projection-with-select",
@@ -292,6 +345,11 @@ var page = await db.Orders
         o.Lines.Sum(l => l.Quantity * l.UnitPrice)))
     .Take(50)
     .ToListAsync();`,
+    example: "Buying a whole cookbook when you need one recipe wastes money. Select asks the database for just the page you need.",
+    followUps: [
+      { q: "Can you update data you loaded through a projection?", a: "No. A DTO from Select is not tracked, so changes to it never reach the database. Load the entity with tracking for writes, or use ExecuteUpdate for a set based change. Keep projections for reads." },
+      { q: "What is a covering index, and how does projection help?", a: "A covering index holds every column a query needs, so the database answers from the index alone without reading the table. When you select only three columns, you can design an index that covers them. A query for whole entities almost never fits in an index." },
+    ],
   },
   {
     id: "multiple-enumeration-of-ef-queries",
@@ -319,14 +377,19 @@ if (openList.Count > 0)
 var query = db.Orders.Where(o => o.IsOpen);
 var total = await query.CountAsync();
 var items = await query.OrderBy(o => o.Id).Skip(skip).Take(take).ToListAsync();`,
+    example: "An IQueryable is a recipe, not a cake. Each time you ask to eat it, the kitchen bakes a fresh one, so two bites mean two cakes.",
+    followUps: [
+      { q: "How do you spot multiple enumeration in code review?", a: "Look for an IEnumerable or IQueryable that gets used twice, like Any then foreach, or Count then ToList. The CA1851 analyzer and Rider both flag possible multiple enumeration. SQL logs that show the same query twice in one request confirm it." },
+      { q: "How do you stream a large EF Core result instead of loading it all?", a: "Call AsAsyncEnumerable and loop with await foreach. EF Core then reads rows one by one instead of building a list, so memory stays flat. The connection stays open while you loop, so do not run other queries on the same context inside the loop." },
+    ],
   },
   {
     id: "query-translation-and-client-evaluation",
     level: "Intermediate",
     q: "Why does EF Core say a LINQ expression could not be translated, and what is client evaluation?",
     a: [
-      "EF Core turns your LINQ expression tree into SQL. It knows how to translate common operators, string methods, math and date functions. It does not know what your own C# method does, so a Where that calls IsOnSale(p) cannot become SQL and EF Core throws.",
-      "Since EF Core 3, client evaluation is allowed only in the final Select. There EF Core fetches the columns and runs your method on each row in memory, which is safe. Anywhere else it throws instead of quietly pulling the whole table into memory, as EF Core 2 used to.",
+      "EF Core turns your LINQ expression tree, a data structure that describes your query, into SQL. It knows how to translate common operators, string methods, math and date functions. It does not know what your own C# method does, so a Where that calls IsOnSale(p) cannot become SQL and EF Core throws.",
+      "Since EF Core 3, client evaluation, which means running part of the query in C#, is allowed only in the final Select. There EF Core fetches the columns and runs your method on each row in memory, which is safe. Anywhere else it throws instead of quietly pulling the whole table into memory, as EF Core 2 used to.",
       "To fix it, rewrite the condition with things EF Core understands, inline the logic into the expression, or use EF.Functions for database specific calls like Like. If you really need C# logic, filter as much as you can in SQL, call ToListAsync, then finish in memory on purpose. Call ToQueryString on a query to see the SQL it builds.",
     ],
     code: `static bool IsOnSale(Product p) => p.Discount > 0 && p.Stock > 0;
@@ -347,13 +410,18 @@ var labels = await db.Products
 // Database functions
 var mugs = db.Products.Where(p => EF.Functions.Like(p.Name, "%mug%"));
 Console.WriteLine(mugs.ToQueryString());`,
+    example: "EF Core is a translator from C# to SQL. It knows the common phrases, but if you use a word you made up, like IsOnSale, it has no idea what to say.",
+    followUps: [
+      { q: "Can you teach EF Core to translate your own function?", a: "Yes. Map a C# method to a SQL function with HasDbFunction in OnModelCreating, and EF Core calls that function by name in the SQL. For logic you want inlined, write it as an expression once and reuse it in each Where. The LINQKit library helps you combine reusable expressions." },
+      { q: "Why is calling ToList before Where dangerous?", a: "ToList runs the query and pulls every row into memory, so the Where then runs in C# over the whole table. It works on small test data and falls over on production data. Put your filters before ToList so they become SQL." },
+    ],
   },
   {
     id: "raw-sql-safely-in-ef-core",
     level: "Intermediate",
     q: "How do you run raw SQL in EF Core without opening a SQL injection hole?",
     a: [
-      "Use FromSql, SqlQuery and ExecuteSql with an interpolated string. They take a FormattableString, so each hole becomes a real DbParameter, not pasted text. That makes them safe by design.",
+      "Use FromSql, SqlQuery and ExecuteSql with an interpolated string. They take a FormattableString, so each value in braces becomes a real DbParameter, not pasted text. That makes them safe by design.",
       "FromSql returns entities, and you can compose LINQ on top, like Where, OrderBy or Include. EF Core wraps your SQL as a subquery. Database.SqlQuery, added in EF Core 8, maps to any type, even one that is not in your model. ExecuteSql runs commands that return a row count.",
       "The Raw versions take a plain string. They are only safe when you pass values as separate parameters. Never build the string with concatenation or by calling string.Format yourself, because then the user input lands in the SQL text.",
     ],
@@ -383,6 +451,10 @@ db.Products.FromSqlRaw("SELECT * FROM Products WHERE Name = {0}", name);
 
 // Injection: never do this
 // db.Products.FromSqlRaw("SELECT * FROM Products WHERE Name = '" + name + "'");`,
+    followUps: [
+      { q: "Can you call a stored procedure with FromSql?", a: "Yes, when the procedure returns all the columns of the entity. EF Core cannot wrap a stored procedure call in a subquery, so do not compose LINQ on top. Call AsAsyncEnumerable or ToListAsync right after it. Use ExecuteSql for procedures that return no rows." },
+      { q: "How do you use SqlQuery to get back a list of plain numbers?", a: "Pass the scalar type, like int, and name the column Value in your SQL, for example SELECT Id AS Value. EF Core needs that name when you compose more LINQ on top. For your own types, the column names must match the property names." },
+    ],
   },
   {
     id: "savechanges-and-transactions",
@@ -412,6 +484,11 @@ await strategy.ExecuteAsync(async () =>
 
     await tx.CommitAsync();
 });`,
+    example: "Placing an order and reducing stock must happen together. If the stock update fails, you do not want an order for an item you never reserved.",
+    followUps: [
+      { q: "Which isolation level does a transaction use, and can you change it?", a: "SQL Server uses Read Committed by default. You can pass an IsolationLevel to BeginTransactionAsync, like Serializable for strict checks or Snapshot so readers do not block writers. Higher levels mean more locking and more deadlock risk, so raise them only where you need them." },
+      { q: "How do you share one transaction between EF Core and Dapper?", a: "Start the transaction on the context, then get the connection with GetDbConnection and the transaction with GetDbTransaction. Pass both to Dapper's methods. Everything then commits or rolls back together." },
+    ],
   },
   {
     id: "bulk-executeupdate-executedelete",
@@ -433,6 +510,11 @@ var updated = await db.Products
 var deleted = await db.Sessions
     .Where(x => x.ExpiresAt < DateTime.UtcNow)
     .ExecuteDeleteAsync();`,
+    example: "SaveChanges is like changing the price tag on every mug by hand, one at a time. ExecuteUpdate is sending the warehouse one note that says raise all mug prices by 10 percent.",
+    followUps: [
+      { q: "How do you keep entities you already loaded in sync after a bulk update?", a: "They do not update on their own. Reload them with the Reload method on their entry, query them again, or better, run the bulk update before you load anything you plan to change. Mixing tracked changes and bulk updates on the same rows in one context is a common bug." },
+      { q: "What do ExecuteUpdateAsync and ExecuteDeleteAsync return?", a: "They return the number of affected rows as an int. Use it to check that something actually changed, for example return a 404 when zero rows matched the ID." },
+    ],
   },
   {
     id: "fluent-api-owned-types-value-conversions",
@@ -470,6 +552,11 @@ var deleted = await db.Sessions
 
 protected override void OnModelCreating(ModelBuilder mb)
     => mb.ApplyConfigurationsFromAssembly(typeof(ShopContext).Assembly);`,
+    example: "Money is a good value object. An order total has an amount and a currency that always travel together, so you store them as two columns on the Orders table but treat them as one object in C#.",
+    followUps: [
+      { q: "What is the difference between owned types and complex types?", a: "Owned types are entities under the hood with a hidden key, so EF Core tracks them by identity and two owners cannot share one instance. Complex types, added in EF Core 8, have no key and compare by value, which matches how value objects behave. EF Core 10 extended complex types, for example with JSON column mapping." },
+      { q: "When would you use data annotations instead of the Fluent API?", a: "Annotations fit simple rules that also help validation, like Required and MaxLength, which ASP.NET Core checks on input models. Use the Fluent API for relationships, keys, indexes and conversions, or when you want entities free of EF Core attributes. If both configure the same thing, the Fluent API wins." },
+    ],
   },
   {
     id: "optimistic-concurrency",
@@ -505,6 +592,11 @@ catch (DbUpdateConcurrencyException ex)
 
     return Results.Conflict(current.ToObject()); // let the user decide
 }`,
+    example: "Two support agents open the same customer record. The first saves a new phone number, and when the second saves, EF Core sees the row changed since they opened it and stops the overwrite.",
+    followUps: [
+      { q: "When would you use pessimistic locking instead?", a: "When conflicts are frequent and costly, like booking the last seat on a flight. You lock the row while you work, for example with raw SQL that uses UPDLOCK on SQL Server or SELECT FOR UPDATE on PostgreSQL. Locks hurt throughput, so keep that transaction short." },
+      { q: "Can you use a concurrency token without a rowversion column?", a: "Yes. Mark any property with the ConcurrencyCheck attribute or IsConcurrencyToken, like a version number or a last modified time. You then have to change it yourself on every save, often in a SaveChanges override." },
+    ],
   },
   {
     id: "split-queries-and-cartesian-explosion",
@@ -529,6 +621,10 @@ builder.Services.AddDbContext<BlogContext>(o => o.UseSqlServer(cs,
 
 // Opt back into one query where it fits
 var blog = await db.Blogs.Include(b => b.Posts).AsSingleQuery().FirstAsync();`,
+    followUps: [
+      { q: "Can a Select projection cause cartesian explosion too?", a: "Yes, if you project two collections in one Select, because EF Core still joins them. You can call AsSplitQuery on projections as well. Projecting only the counts or sums you need avoids loading the collections at all." },
+      { q: "How do you notice this problem in a real app?", a: "Look in the SQL logs for several LEFT JOINs to collections, and compare how many rows come back with how many entities you get. EF Core also logs a warning when a query loads several collections and you have not set a splitting behavior." },
+    ],
   },
   {
     id: "global-query-filters",
@@ -569,6 +665,11 @@ var blog = await db.Blogs.Include(b => b.Posts).AsSingleQuery().FirstAsync();`,
 
 // Admin screen that must see deleted rows
 var all = await db.Orders.IgnoreQueryFilters().ToListAsync();`,
+    example: "In a multi tenant SaaS app, tenant A must never see tenant B's invoices. A global filter is like a door badge that only opens your own company's floor on every query, even when a developer forgets to check.",
+    followUps: [
+      { q: "Is a global query filter enough to keep tenants apart?", a: "Treat it as one layer, not the only one. Commands you run with ExecuteSql or Dapper skip it, and IgnoreQueryFilters turns it off. For strong isolation, add row level security in the database or use a database per tenant, and write a test that proves one tenant cannot read another's rows." },
+      { q: "How do you restore a soft deleted row?", a: "Query it with IgnoreQueryFilters, set IsDeleted back to false and save. Keep this in admin code only, and log who restored what, because a restore can bring back data a user thought was gone." },
+    ],
   },
   {
     id: "compiled-queries-and-dbcontext-pooling",
@@ -600,6 +701,11 @@ builder.Services.AddScoped(sp =>
     db.TenantId = sp.GetRequiredService<ITenantProvider>().TenantId;
     return db;
 });`,
+    example: "Pooling works like a car rental desk. Cars come back, get a quick clean and go out again, instead of the company building a new car for every customer.",
+    followUps: [
+      { q: "What are compiled models, and how do they differ from compiled queries?", a: "A compiled model speeds up startup. You run dotnet ef dbcontext optimize, and EF Core generates the model as code instead of building it with reflection on first use. Compiled queries speed up each run of one query. Compiled models help apps with hundreds of entities or with fast startup needs, like serverless functions." },
+      { q: "What gets reset when a pooled context goes back to the pool?", a: "EF Core clears the change tracker and resets its own settings, like the tracking behavior or a timeout you changed. It knows nothing about fields you added yourself, so that state stays unless you reset it." },
+    ],
   },
   {
     id: "ef-core-performance-and-logging-sql",
@@ -627,6 +733,10 @@ Console.WriteLine(query.ToQueryString());
 // appsettings.json
 // "Logging": { "LogLevel": {
 //   "Microsoft.EntityFrameworkCore.Database.Command": "Information" } }`,
+    followUps: [
+      { q: "How do you find slow queries in production?", a: "Use Application Insights or OpenTelemetry to see each database call with its duration, and Query Store on SQL Server to rank queries by total time. The TagWith text appears in the SQL, so you can trace a slow statement back to its code. EF Core also publishes counters you can watch with dotnet counters." },
+      { q: "What is parameter sniffing, and can it hit EF Core queries?", a: "SQL Server builds a plan from the first parameter values it sees and reuses it. EF Core sends parameterized queries, so a plan tuned for a small customer can be slow for a huge one. Common fixes are updating statistics, adjusting indexes, or adding a recompile hint for that one query through a command interceptor." },
+    ],
   },
   {
     id: "testing-with-ef-core",
@@ -668,6 +778,10 @@ public class OrderRepositoryTests : IAsyncLifetime
         Assert.Equal(1, await db.Orders.CountAsync());
     }
 }`,
+    followUps: [
+      { q: "How do you run Testcontainers tests in a CI pipeline?", a: "Linux build agents on GitHub Actions and Azure DevOps already have Docker, so Testcontainers works without extra setup. Share one container per test collection to keep runs fast. Windows hosted agents are harder, so run these tests on Linux." },
+      { q: "How does Respawn reset the database between tests?", a: "Respawn reads your schema, works out the order of the foreign keys, and deletes the data from every table except the ones you tell it to skip, like the migrations history. That is much faster than dropping and creating the database for every test." },
+    ],
   },
 ];
 

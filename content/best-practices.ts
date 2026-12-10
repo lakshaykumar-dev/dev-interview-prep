@@ -8,7 +8,7 @@ const questions: Question[] = [
     a: [
       "A unit test is a small piece of code that calls one method or class and checks that it gives the right result.",
       "You write tests in a separate test project with a framework like xUnit, NUnit or MSTest, and run them with dotnet test or your IDE. Each test runs in milliseconds and never touches a real database, file system or network. That speed lets you run hundreds of them on every save.",
-      "Think of it like checking each Lego brick before you build the castle. Interviewers often follow up with what makes a good unit test. Say it is fast, isolated, repeatable and checks one behavior.",
+      "Interviewers often ask next what makes a good unit test. Say it is fast, isolated, repeatable and checks one behavior.",
     ],
     code: `public class PriceCalculator
 {
@@ -34,6 +34,11 @@ public class PriceCalculatorTests
     public void ApplyDiscount_EdgeCases(decimal price, int percent, decimal expected) =>
         Assert.Equal(expected, new PriceCalculator().ApplyDiscount(price, percent));
 }`,
+    example: "Think of it like checking each Lego brick before you build the castle. If the discount brick is cracked, you find out in milliseconds, long before the whole checkout falls over.",
+    followUps: [
+      { q: "What is the difference between Fact and Theory in xUnit?", a: "A Fact is a single test with no inputs. A Theory runs the same test body once for each data row you supply, for example with InlineData, MemberData or ClassData. Use a Theory when only the inputs and the expected result change between cases." },
+      { q: "What code coverage do you aim for?", a: "Coverage tells you which lines ran, not whether your asserts check anything useful. Many teams aim for around 70 to 80 percent on business logic and care less about glue code. Use the number to find untested areas, not as a target to game." },
+    ],
   },
   {
     id: "solid-principles",
@@ -68,6 +73,11 @@ public class OrderService(IOrderStore store, IEmailSender email)
         await email.SendAsync(order.CustomerEmail, "Order placed", \$"Order {order.Id}");
     }
 }`,
+    example: "Say a ReadOnlyFileStore inherits from FileStore but throws when you call Save. Any code that takes a FileStore and saves now breaks, which is exactly what Liskov Substitution warns you about.",
+    followUps: [
+      { q: "Which SOLID principle gets broken most often?", a: "Single Responsibility, because classes grow one small feature at a time. A service that started with order logic ends up sending emails, building PDFs and calling payment APIs. You notice it when a class has a dozen constructor dependencies or every ticket touches it." },
+      { q: "How is Dependency Inversion different from dependency injection?", a: "Dependency Inversion is the design rule that high level code depends on abstractions it owns. Dependency injection is the technique that hands in the real implementations, usually through the constructor. You can follow the rule without a container, and you can use a container while still depending on concrete classes." },
+    ],
   },
   {
     id: "dry-kiss-yagni",
@@ -76,7 +86,7 @@ public class OrderService(IOrderStore store, IEmailSender email)
     a: [
       "They are three short reminders to write less and simpler code. DRY is Don't Repeat Yourself, KISS is Keep It Simple, and YAGNI is You Aren't Gonna Need It.",
       "DRY means one piece of knowledge, like a tax rule, lives in one place, so a change happens once. KISS means you pick the plain solution a teammate understands at a glance. YAGNI means you skip features and abstractions for some imagined future and build them when a real need shows up.",
-      "A good follow up is when DRY goes wrong. Two pieces of code that look alike today but change for different reasons should stay separate. Merging them couples things that have nothing to do with each other.",
+      "Be ready to say when DRY goes wrong. Two pieces of code that look alike today but change for different reasons should stay separate. Merging them couples things that have nothing to do with each other.",
     ],
     code: `// YAGNI: no IDiscountStrategyFactoryProvider for one rule
 public static class Discounts
@@ -87,6 +97,11 @@ public static class Discounts
     // KISS: a plain method beats a clever pipeline
     public static decimal ForMember(decimal total) => total * (1 - MemberRate);
 }`,
+    example: "Say the shipping rule and the tax rule both round to two decimals today. If you merge them into one helper, the day finance changes tax rounding you break shipping too.",
+    followUps: [
+      { q: "Do these principles ever pull against each other?", a: "Yes. DRY pushes you to extract shared code, while KISS and YAGNI push you to keep it plain and wait. A common middle ground is the rule of three, so you live with one copy and extract on the third repetition. By then you know what really varies." },
+      { q: "How do you spot YAGNI problems in code review?", a: "Look for interfaces with one implementation and no test need, settings nobody ever changes, generic parameters used with one type, and unused extension points. Ask which real requirement each one serves today. If nobody can name one, delete it." },
+    ],
   },
   {
     id: "unit-integration-e2e-tests",
@@ -112,6 +127,11 @@ public async Task User_can_sign_in()
 
     await Assertions.Expect(page.GetByText("Welcome")).ToBeVisibleAsync();
 }`,
+    example: "In an online shop, a unit test checks the discount math, an integration test checks that an order really lands in SQL Server through your API, and an end to end test signs in, adds a mug to the cart and pays.",
+    followUps: [
+      { q: "How do you write integration tests for an ASP.NET Core API?", a: "Use WebApplicationFactory from the Microsoft.AspNetCore.Mvc.Testing package. It boots your real app in memory and gives you an HttpClient to call the endpoints. Point it at a real database, for example in a Testcontainers container, and swap services like email for fakes in ConfigureTestServices." },
+      { q: "How do you deal with flaky end to end tests?", a: "Wait for elements and states instead of fixed sleeps, which Playwright does for you with auto waiting. Give each test its own data so tests do not fight over the same records. If a test stays flaky, fix it or delete it, because ignored red builds teach the team to ignore real failures." },
+    ],
   },
   {
     id: "arrange-act-assert-and-naming",
@@ -135,6 +155,10 @@ public void Withdraw_AmountAboveBalance_ThrowsInvalidOperation()
     Assert.Throws<InvalidOperationException>(act);
     Assert.Equal(50m, account.Balance);
 }`,
+    followUps: [
+      { q: "Is it fine to have several asserts in one test?", a: "Yes, if they all check the same behavior, like the example that checks both the exception and the unchanged balance. The problem is asserting several unrelated behaviors, because the first failure hides the rest. A library like Shouldly gives clearer failure messages when you have many asserts." },
+      { q: "How do you share setup code between tests?", a: "In xUnit the constructor runs before every test, so put common Arrange code there and implement IDisposable for cleanup. For costly shared setup, like a database container, use a class fixture or a collection fixture. Keep data that matters to one test inside that test, so the reader sees it." },
+    ],
   },
   {
     id: "staying-up-to-date-with-dotnet",
@@ -144,6 +168,10 @@ public void Withdraw_AmountAboveBalance_ThrowsInvalidOperation()
       "Give a short, honest answer with two or three real sources and one example of something new you actually tried.",
       "Good sources are the official .NET blog, the release notes on GitHub, the ASP.NET Community Standup and .NET Conf every November when a new version ships. .NET releases yearly, with LTS versions supported for three years and STS versions for two, so knowing the schedule shows you plan upgrades.",
       "The example matters most. Say something like, I moved a service to .NET 10 and replaced a hand written cache with HybridCache. That proves you learn by doing, not only by reading headlines.",
+    ],
+    followUps: [
+      { q: "Which recent .NET feature did you like most?", a: "Pick one you really used and say which problem it solved, not just its name. For example, HybridCache combines in memory and distributed caching and stops many requests from rebuilding the same cache entry at once. Expect a second question about how it works, so never name something you only read about." },
+      { q: "How do you decide when to upgrade a project to a new .NET version?", a: "Plan around support dates. LTS versions get three years and STS versions get two, so you move before support ends. Upgrade in a branch, run the full test suite, read the list of breaking changes, and use the .NET Upgrade Assistant for older projects." },
     ],
   },
   {
@@ -177,6 +205,11 @@ public void Withdraw_AmountAboveBalance_ThrowsInvalidOperation()
 var store = new Mock<IOrderStore>();
 store.Setup(s => s.GetAsync(7)).ReturnsAsync(new Order { Id = 7 });
 store.Verify(s => s.SaveAsync(It.IsAny<Order>()), Times.Never);`,
+    example: "Testing checkout without charging a real card is like a fire drill. A fake payment gateway says approved on cue, so the test is fast and nobody loses money.",
+    followUps: [
+      { q: "What is the difference between a mock, a stub and a fake?", a: "A stub returns canned answers so the code under test can run. A mock also records calls, so you can check that something happened, like an email being sent. A fake is a simple working implementation, such as an in memory store. People call all of them mocks, but knowing the difference shows care." },
+      { q: "Can you mock too much?", a: "Yes. If a test mocks every collaborator and verifies every call, it locks in the implementation and breaks on every refactor. Verify the outcomes that matter, like the saved order and the sent email, and use real objects for simple logic." },
+    ],
   },
   {
     id: "ci-cd-for-dotnet",
@@ -203,6 +236,11 @@ jobs:
       - run: dotnet test --no-build -c Release
       - run: dotnet list package --vulnerable
       - run: dotnet publish src/Api -c Release -o out`,
+    example: "Think of a factory line. Every push goes through the same build, test and package stations, and the box that ships is the one that passed quality control, not a copy someone rebuilt by hand.",
+    followUps: [
+      { q: "What is the difference between continuous delivery and continuous deployment?", a: "With continuous delivery every passing build is ready to release, but a person presses the button for production. With continuous deployment it goes to production by itself once the checks pass. Many teams use delivery with an approval gate on the production stage." },
+      { q: "How do you deploy without downtime?", a: "Use deployment slots on Azure App Service, rolling updates in Kubernetes, or blue green deployment, where you switch traffic to the new version once it passes health checks. Database changes must stay backward compatible for a while, so old and new code can run side by side during the switch." },
+    ],
   },
   {
     id: "secure-csharp-code",
@@ -225,6 +263,11 @@ var user = await db.Users
 builder.Configuration.AddAzureKeyVault(
     new Uri(builder.Configuration["KeyVaultUri"]!),
     new DefaultAzureCredential());`,
+    example: "Say a search box takes a customer email. If you paste that text into SQL, someone can type a quote followed by a DROP TABLE. With a parameter, the database treats whatever they type as plain data.",
+    followUps: [
+      { q: "How do you protect a web app against XSS and CSRF?", a: "XSS is script injected into your pages. Razor, Angular and React escape output by default, so avoid raw HTML helpers and add a Content Security Policy. CSRF tricks a signed in browser into sending a request. ASP.NET Core antiforgery tokens protect forms, and APIs that take a bearer token in a header instead of a cookie are not exposed to it." },
+      { q: "How does your app read Key Vault without storing a secret anywhere?", a: "Use a managed identity. Azure gives your App Service or container app an identity, and DefaultAzureCredential picks it up at run time, so no password sits in config at all. On your machine the same code uses your Visual Studio or Azure CLI login." },
+    ],
   },
   {
     id: "repository-pattern-with-ef-core",
@@ -251,6 +294,10 @@ public class InvoiceRepository(AppDbContext db)
           .OrderBy(i => i.DueDate)
           .ToListAsync();
 }`,
+    followUps: [
+      { q: "How do you test code that uses DbContext directly, with no repository?", a: "Test the data access against a real database with Testcontainers, or SQLite for quick checks, instead of mocking DbSet. Mocking IQueryable is painful and proves nothing about the SQL. Keep business rules in domain classes that you can test with no database at all." },
+      { q: "Does a repository help if you switch databases later?", a: "Rarely. Moving from SQL Server to PostgreSQL with EF Core is mostly a provider change, and a repository does not hide differences in raw SQL or behavior. Do not add a layer for a migration that may never happen." },
+    ],
   },
   {
     id: "ef-core-migrations",
@@ -274,6 +321,11 @@ dotnet ef migrations bundle -o efbundle
 // Fix a rename that EF guessed as drop + add
 migrationBuilder.RenameColumn(
     name: "Phone", table: "Customers", newName: "PhoneNumber");`,
+    example: "Migrations are like Git commits for your schema. Each one records a small change, and any database can replay the history to reach the same shape.",
+    followUps: [
+      { q: "How do you roll back a migration?", a: "Run database update with the name of the earlier migration, and EF Core runs the Down methods back to that point. To delete a migration you have not applied yet, use migrations remove. In production, a rollback usually means a new forward migration, because Down can drop columns and lose data." },
+      { q: "What happens when two developers add migrations at the same time?", a: "Both migrations start from the same model snapshot, so you get a merge conflict in the snapshot file. Merge one branch first, then remove the other migration and add it again so it builds on the latest snapshot. Small, frequent migrations keep this rare." },
+    ],
   },
   {
     id: "logging-best-practices",
@@ -301,6 +353,11 @@ migrationBuilder.RenameColumn(
     [LoggerMessage(Level = LogLevel.Debug, Message = "Ship finished for {OrderId}")]
     private partial void LogShipped(int orderId);
 }`,
+    example: "Structured logs are like a spreadsheet instead of a diary. You filter every row where OrderId is 42, instead of reading pages of text and hoping to spot it.",
+    followUps: [
+      { q: "How do you follow one request through logs from several services?", a: "Use OpenTelemetry tracing. ASP.NET Core and HttpClient pass the trace context along on every call using the W3C trace context standard, and ILogger attaches the trace ID to each log. In Application Insights or Grafana you open one trace and see every log from every service for that request." },
+      { q: "How do ILogger and Serilog fit together?", a: "ILogger is the logging abstraction built into .NET, and your code should depend on it. Serilog is a library that plugs in behind ILogger and adds sinks, enrichers and rich structured output. You keep writing to ILogger and change where logs go in configuration." },
+    ],
   },
   {
     id: "common-performance-issues",
@@ -309,7 +366,8 @@ migrationBuilder.RenameColumn(
     a: [
       "Most slow .NET apps suffer from the same handful of mistakes, and each one has a known fix.",
       "Blocking on async code with .Result or .Wait() starves the thread pool, so go async all the way. Creating a new HttpClient per call exhausts sockets, so use IHttpClientFactory. Loading whole tables with ToList() before filtering pulls too much data, so filter and project in the query and use AsNoTracking for reads.",
-      "Other classics are string concatenation in loops, so use StringBuilder, exceptions used for normal control flow, which are expensive, and large objects allocated over and over, which land on the large object heap. Rent big buffers from ArrayPool instead. Interviewers expect you to add that you confirm each fix with a measurement, not a hunch.",
+      "Other classics follow the same pattern. Use StringBuilder instead of string concatenation in loops. Do not use exceptions for normal control flow, because they are expensive. Large objects allocated over and over land on the large object heap, so rent big buffers from ArrayPool instead.",
+      "Interviewers expect you to add that you confirm each fix with a measurement, not a hunch.",
     ],
     code: `// Slow: blocks a thread and loads every column of every row
 var names = db.Customers.ToList()
@@ -330,6 +388,10 @@ var json2 = await httpClientFactory.CreateClient().GetStringAsync(url);
 var buffer = ArrayPool<byte>.Shared.Rent(81_920);
 try { /* use buffer */ }
 finally { ArrayPool<byte>.Shared.Return(buffer); }`,
+    followUps: [
+      { q: "Why not just keep one static HttpClient for the whole app?", a: "A single static client reuses connections, which fixes socket exhaustion, but it never notices DNS changes. IHttpClientFactory pools handlers and recycles them, every two minutes by default, which fixes both problems. A static HttpClient with SocketsHttpHandler and a PooledConnectionLifetime also works." },
+      { q: "What is the large object heap, and why does it matter?", a: "Objects of 85,000 bytes or more go on the large object heap. The GC collects it only during full generation 2 collections and does not compact it by default, so frequent big allocations cause long pauses and fragmentation. Pool or reuse big buffers to avoid it." },
+    ],
   },
   {
     id: "debugging-and-profiling-tools",
@@ -356,6 +418,11 @@ dotnet-dump collect -p 12345
 dotnet-dump analyze dump.dmp
 > dumpheap -stat
 > gcroot <address>`,
+    example: "Say memory climbs from 300 MB to 2 GB over a day. You take one dump in the morning and one in the evening, compare the heap stats, and find a million cached report objects that nothing ever removes.",
+    followUps: [
+      { q: "How do you debug a bug that only happens in production?", a: "Start with logs, traces and metrics to narrow down the request and the time. If you need more, capture a dump or a trace with the dotnet diagnostic tools, or use the Application Insights Snapshot Debugger on Azure. Try to reproduce it locally with the same data and configuration before you change code." },
+      { q: "How can a garbage collected app like a .NET API leak memory?", a: "The GC only frees objects that nothing references. A leak happens when something long lived keeps references you no longer need, like a static list, a cache with no expiry, or an event handler you never detached. The gcroot command in dotnet dump shows what keeps an object alive." },
+    ],
   },
   {
     id: "clean-architecture",
@@ -395,6 +462,11 @@ public class EfOrderStore(AppDbContext db) : IOrderStore
 // Api: Program.cs wires it up
 builder.Services.AddScoped<IOrderStore, EfOrderStore>();
 builder.Services.AddScoped<PlaceOrder>();`,
+    example: "Think of an onion. The business rules sit in the core, and the database, the web layer and email are outer layers you can peel off and replace without touching the core.",
+    followUps: [
+      { q: "What is vertical slice architecture, and how does it differ?", a: "Vertical slices group code by feature instead of by layer. Everything for Place Order, the endpoint, the handler and the query, lives in one folder. Changes stay inside one feature, and you add abstractions inside a slice only when it needs them." },
+      { q: "Where do DTOs and validation live in clean architecture?", a: "Request and response DTOs and input validation usually live in the Application layer, next to the use cases. The Api layer maps HTTP requests onto them. Domain entities still guard their own rules, like an order total that can never go negative." },
+    ],
   },
   {
     id: "strategy-and-factory-patterns",
@@ -422,6 +494,11 @@ app.MapGet("/shipping/{carrier}", (string carrier, decimal kg, IServiceProvider 
     var strategy = sp.GetKeyedService<IShippingCost>(carrier);
     return strategy is null ? Results.NotFound() : Results.Ok(strategy.Calculate(kg));
 });`,
+    example: "Think of a payment page that offers card, UPI and PayPal. Each option is a strategy with the same Pay method, and the factory picks the right one from the option the user clicked.",
+    followUps: [
+      { q: "How would you pick a strategy without keyed services?", a: "Register every implementation of the interface and inject an IEnumerable of it. Give each strategy a property like Carrier, then find the match with a simple LINQ lookup or a dictionary built once. This works on any .NET version and keeps the choice in one place." },
+      { q: "What happens if the key matches no strategy?", a: "GetKeyedService returns null, so you return a 404 or a validation error, as the example does. GetRequiredKeyedService throws instead, which suits cases where a missing strategy means a configuration bug. Decide which one fits and test that path." },
+    ],
   },
 ];
 

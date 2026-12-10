@@ -1,5 +1,6 @@
 "use client";
 
+import AnswerExtras from "../AnswerExtras";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -197,6 +198,7 @@ export default function Reels({ topics }: { topics: Topic[] }) {
                         <pre translate="no"><code>{c.code.trim()}</code></pre>
                       </div>
                     )}
+                    <AnswerExtras q={c} />
                   </div>
                 ) : (
                   <button className="reel-reveal" onClick={() => reveal(c.key)}>
