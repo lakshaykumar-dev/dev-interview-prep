@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Vendored React Bits components, kept as their author wrote them
     "components/reactbits/**",
+    // Impeccable skill scripts installed by its CLI
+    ".claude/**",
   ]),
 ]);
 

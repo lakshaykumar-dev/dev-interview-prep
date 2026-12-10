@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Agent rules file that next dev writes
 AGENTS.md
+
+# Impeccable per-developer settings
+.impeccable/config.local.json

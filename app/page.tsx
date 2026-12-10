@@ -6,7 +6,6 @@ import { OpenSearchButton } from "./GlobalSearch";
 import TopicProgress from "./TopicProgress";
 import TopicMark from "./TopicMark";
 import BlurText from "@/components/reactbits/BlurText";
-import CountUp from "@/components/reactbits/CountUp";
 
 export default function Home() {
   const allKeys = TOPICS.flatMap((t) => t.questions.map((q) => `${t.slug}/${q.id}`));
@@ -15,7 +14,7 @@ export default function Home() {
     <>
       <section className="hero">
         <BlurText as="h1" text="Get ready for your .NET interview" trigger="load" delay={70} blur={6} distance={12} direction="bottom" />
-        <p className="hero-lead">Each topic goes from basic to advanced in plain words, so you understand the idea and not just the answer.</p>
+        <p className="hero-lead">{allKeys.length} questions across {TOPICS.length} topics. Each one goes from basic to advanced in plain words, so you understand the idea and not just the answer.</p>
         <OpenSearchButton className="hero-search">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
             <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
@@ -29,11 +28,6 @@ export default function Home() {
             <span><strong>Reel mode</strong><span className="muted">Swipe through questions one at a time</span></span>
           </Link>
         </div>
-        <div className="hero-stats">
-          <div><strong><CountUp to={allKeys.length} duration={1.2} trigger="load" /></strong><span>questions</span></div>
-          <div><strong><CountUp to={TOPICS.length} duration={1.2} trigger="load" /></strong><span>topics</span></div>
-          <div><strong><CountUp to={LEVELS.length} duration={1.2} trigger="load" /></strong><span>levels</span></div>
-        </div>
         <div className="hero-progress">
           <p className="muted">Your progress on this device</p>
           <TopicProgress keys={allKeys} />
@@ -43,29 +37,30 @@ export default function Home() {
       {GROUPS.map((group) => (
         <section key={group} className="group">
           <h2>{group}</h2>
-          <div className="cards">
+          <ul className="topic-list">
             {TOPICS.filter((t) => t.group === group).map((t) => (
-              <Link key={t.slug} href={`/${t.slug}`} className="card" style={{ "--topic": t.color } as React.CSSProperties}><PendingBar />
-                <div className="card-head">
-                  <TopicMark mark={t.mark} color={t.color} size={40} />
-                  <div>
+              <li key={t.slug}>
+                <Link href={`/${t.slug}`} className="topic-row"><PendingBar />
+                  <TopicMark mark={t.mark} color={t.color} size={36} />
+                  <div className="topic-row-main">
                     <h3>{t.title}</h3>
-                    <span className="muted">{t.questions.length} questions</span>
+                    <p>{t.blurb}</p>
                   </div>
-                </div>
-                <p>{t.blurb}</p>
-                <div className="card-levels">
-                  {LEVELS.map((l) => (
-                    <span key={l} className="card-level">
-                      <span className={`dot dot-${l.toLowerCase()}`} />
-                      {t.questions.filter((q) => q.level === l).length} {l}
+                  <div className="topic-row-meta">
+                    <span className="topic-row-levels">
+                      {LEVELS.map((l) => (
+                        <span key={l}>
+                          <span className={`dot dot-${l.toLowerCase()}`} aria-hidden />
+                          {t.questions.filter((q) => q.level === l).length}<span className="sr-only"> {l}</span>
+                        </span>
+                      ))}
                     </span>
-                  ))}
-                </div>
-                <TopicProgress keys={t.questions.map((q) => `${t.slug}/${q.id}`)} />
-              </Link>
+                    <TopicProgress keys={t.questions.map((q) => `${t.slug}/${q.id}`)} />
+                  </div>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       ))}
     </>

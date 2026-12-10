@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import PendingBar from "@/app/PendingBar";
-import { Geist, Geist_Mono } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import { TOPICS, topicMeta } from "@/lib/topics";
 import Pwa from "./Pwa";
 import GlobalSearch from "./GlobalSearch";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const plexSans = IBM_Plex_Sans({ variable: "--font-sans", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
+const plexMono = IBM_Plex_Mono({ variable: "--font-mono", subsets: ["latin"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://interview-dotnet.vercel.app"),
@@ -23,7 +23,7 @@ const PAGES = ["/", "/reels", ...TOPICS.map((t) => `/${t.slug}`)];
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${plexSans.variable} ${plexMono.variable}`}>
       <body>
         <a href="#main" className="skip-link">Skip to content</a>
         <header className="site-header">

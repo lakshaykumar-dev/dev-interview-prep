@@ -44,7 +44,7 @@ export const TOPICS: Topic[] = [
   { slug: "best-practices", mark: "TP", color: "#047857", lang: "C#", title: "Testing and Best Practices", group: ".NET", blurb: "Unit tests, mocking, SOLID, CI/CD, security and clean code.", questions: bestPractices },
   { slug: "javascript", mark: "JS", color: "#854d0e", lang: "TypeScript", title: "JavaScript and TypeScript", group: "Frontend", blurb: "Closures, this, the event loop, promises, copying, modules and TypeScript types.", questions: javascript },
   { slug: "angular", mark: "NG", color: "#dc2626", lang: "TypeScript", title: "Angular", group: "Frontend", blurb: "Components, services, routing, forms, RxJS and signals.", questions: angular },
-  { slug: "react", mark: "RE", color: "#0284c7", lang: "TSX", title: "React", group: "Frontend", blurb: "Components, hooks, state, rendering and performance.", questions: react },
+  { slug: "react", mark: "RE", color: "#026aa7", lang: "TSX", title: "React", group: "Frontend", blurb: "Components, hooks, state, rendering and performance.", questions: react },
   { slug: "sqlserver", mark: "MS", color: "#b45309", lang: "SQL", title: "SQL Server", group: "Databases", blurb: "Queries, joins, indexes, transactions, locking and tuning.", questions: sqlserver },
   { slug: "postgres", mark: "PG", color: "#1e40af", lang: "SQL", title: "PostgreSQL", group: "Databases", blurb: "Queries, JSONB, indexes, MVCC, vacuum and replication.", questions: postgres },
   { slug: "system-design", mark: "SD", color: "#475569", lang: "Code", title: "System Design", group: "System Design", blurb: "Scaling, caching, queues, databases and real design problems.", questions: systemDesign },
