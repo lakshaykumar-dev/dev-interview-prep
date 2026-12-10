@@ -44,8 +44,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </header>
         <main id="main" className="container">{children}</main>
         <footer className="site-footer container">
-          <p>Practice a little every day. Say the answer out loud before you open it.</p>
-          <p><a href="https://github.com/lakshaykumar-dev/dev-interview-prep">Source on GitHub</a></p>
+          <div className="author-note">
+            <span className="author-avatar" aria-hidden="true">LK</span>
+            <div className="author-bubble">
+              <p className="author-name">Lakshay Kumar</p>
+              <p>Hi devs. I picked the questions you need to prepare for a .NET interview, and I simplified every answer myself so you can learn it fast and say it with confidence.</p>
+              <p>I am a .NET developer, and I built this site so you can prepare in one place. It is free, with no login and no ads. Each topic goes from basic to advanced, and every answer comes with the follow up questions an interviewer is likely to ask next.</p>
+              <p>Practice a little every day and say the answer out loud before you open it. All the best for your interview.</p>
+            </div>
+          </div>
+          <p className="author-credit">Developed by Lakshay Kumar</p>
         </footer>
       </body>
     </html>

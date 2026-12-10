@@ -136,6 +136,13 @@ kbd {
 
 .site-footer { color: var(--muted); font-size: var(--fs-sm); padding: 48px 16px; text-align: center; }
 .site-footer p { margin: 4px 0; }
+.author-note { display: flex; gap: 12px; align-items: flex-start; max-width: 620px; margin: 0 auto 24px; text-align: left; }
+.author-avatar { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--text); color: var(--bg); display: grid; place-items: center; font-weight: 600; font-size: var(--fs-sm); letter-spacing: 0.02em; }
+.author-bubble { background: var(--surface, #fff); border: 1px solid var(--border); border-radius: 4px 14px 14px 14px; padding: 12px 16px; color: var(--text); line-height: 1.55; }
+.author-bubble p { margin: 0 0 8px; }
+.author-bubble p:last-child { margin-bottom: 0; }
+.author-bubble .author-name { font-weight: 600; font-size: var(--fs-sm); }
+.author-credit { font-size: var(--fs-xs); }
 
 /* Home */
 .hero { padding: 48px 0 16px; max-width: 760px; }
