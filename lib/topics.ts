@@ -6,6 +6,11 @@ import sqlserver from "@/content/sqlserver";
 import postgres from "@/content/postgres";
 import systemDesign from "@/content/system-design";
 import networking from "@/content/networking";
+import securityAuth from "@/content/security-auth";
+import javascript from "@/content/javascript";
+import designPatterns from "@/content/design-patterns";
+import efCore from "@/content/ef-core";
+import microservices from "@/content/microservices";
 import ai from "@/content/ai";
 import aspnetCore from "@/content/aspnet-core";
 import bestPractices from "@/content/best-practices";
@@ -33,12 +38,17 @@ export type Topic = TopicMeta & { questions: Question[] };
 export const TOPICS: Topic[] = [
   { slug: "dotnet", mark: "C#", color: "#2563eb", lang: "C#", title: "C# and .NET", group: ".NET", blurb: "C# basics, the CLR, ASP.NET Core, EF Core, async code and performance.", questions: dotnet },
   { slug: "aspnet-core", mark: "AC", color: "#0e7490", lang: "C#", title: "ASP.NET Core", group: ".NET", blurb: "MVC, Razor Pages, Blazor, SignalR, routing, filters and caching.", questions: aspnetCore },
+  { slug: "ef-core", mark: "EF", color: "#1d4ed8", lang: "C#", title: "EF Core and LINQ", group: ".NET", blurb: "DbContext, tracking, loading, raw SQL, concurrency, performance and LINQ operators.", questions: efCore },
+  { slug: "design-patterns", mark: "DP", color: "#374151", lang: "C#", title: "Design Patterns", group: ".NET", blurb: "GoF patterns in modern C#, plus Mediator, CQRS, Specification and when a pattern is too much.", questions: designPatterns },
+  { slug: "security-auth", mark: "SA", color: "#991b1b", lang: "C#", title: "Security and Auth", group: ".NET", blurb: "JWT, OAuth 2.0, OpenID Connect, policies, Identity, OWASP, CSRF, XSS and secrets.", questions: securityAuth },
   { slug: "best-practices", mark: "TP", color: "#047857", lang: "C#", title: "Testing and Best Practices", group: ".NET", blurb: "Unit tests, mocking, SOLID, CI/CD, security and clean code.", questions: bestPractices },
+  { slug: "javascript", mark: "JS", color: "#854d0e", lang: "TypeScript", title: "JavaScript and TypeScript", group: "Frontend", blurb: "Closures, this, the event loop, promises, copying, modules and TypeScript types.", questions: javascript },
   { slug: "angular", mark: "NG", color: "#dc2626", lang: "TypeScript", title: "Angular", group: "Frontend", blurb: "Components, services, routing, forms, RxJS and signals.", questions: angular },
   { slug: "react", mark: "RE", color: "#0284c7", lang: "TSX", title: "React", group: "Frontend", blurb: "Components, hooks, state, rendering and performance.", questions: react },
   { slug: "sqlserver", mark: "MS", color: "#b45309", lang: "SQL", title: "SQL Server", group: "Databases", blurb: "Queries, joins, indexes, transactions, locking and tuning.", questions: sqlserver },
   { slug: "postgres", mark: "PG", color: "#1e40af", lang: "SQL", title: "PostgreSQL", group: "Databases", blurb: "Queries, JSONB, indexes, MVCC, vacuum and replication.", questions: postgres },
   { slug: "system-design", mark: "SD", color: "#475569", lang: "Code", title: "System Design", group: "System Design", blurb: "Scaling, caching, queues, databases and real design problems.", questions: systemDesign },
+  { slug: "microservices", mark: "MQ", color: "#065f46", lang: "Code", title: "Microservices and Messaging", group: "System Design", blurb: "Service boundaries, queues and topics, outbox, sagas, retries, Kafka, RabbitMQ and Service Bus.", questions: microservices },
   { slug: "networking", mark: "NW", color: "#155e75", lang: "Code", title: "Networking", group: "System Design", blurb: "TCP, UDP, DNS, HTTP, TLS, CORS, proxies, subnets and how to debug a network issue.", questions: networking },
   { slug: "azure-devops", mark: "AZ", color: "#0369a1", lang: "Code", title: "Azure DevOps", group: "Cloud and DevOps", blurb: "Pipelines, Repos, Bicep, App Service slots, AKS, Key Vault and monitoring on Azure.", questions: azureDevops },
   { slug: "aws-devops", mark: "AW", color: "#c2410c", lang: "Code", title: "AWS DevOps", group: "Cloud and DevOps", blurb: "CodePipeline, CodeBuild, CDK, ECS, Lambda, IAM and CloudWatch on AWS.", questions: awsDevops },
