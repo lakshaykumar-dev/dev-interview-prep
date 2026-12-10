@@ -5,6 +5,7 @@ import react from "@/content/react";
 import sqlserver from "@/content/sqlserver";
 import postgres from "@/content/postgres";
 import systemDesign from "@/content/system-design";
+import networking from "@/content/networking";
 import ai from "@/content/ai";
 import aspnetCore from "@/content/aspnet-core";
 import bestPractices from "@/content/best-practices";
@@ -38,6 +39,7 @@ export const TOPICS: Topic[] = [
   { slug: "sqlserver", mark: "MS", color: "#b45309", lang: "SQL", title: "SQL Server", group: "Databases", blurb: "Queries, joins, indexes, transactions, locking and tuning.", questions: sqlserver },
   { slug: "postgres", mark: "PG", color: "#1e40af", lang: "SQL", title: "PostgreSQL", group: "Databases", blurb: "Queries, JSONB, indexes, MVCC, vacuum and replication.", questions: postgres },
   { slug: "system-design", mark: "SD", color: "#475569", lang: "Code", title: "System Design", group: "System Design", blurb: "Scaling, caching, queues, databases and real design problems.", questions: systemDesign },
+  { slug: "networking", mark: "NW", color: "#155e75", lang: "Code", title: "Networking", group: "System Design", blurb: "TCP, UDP, DNS, HTTP, TLS, CORS, proxies, subnets and how to debug a network issue.", questions: networking },
   { slug: "azure-devops", mark: "AZ", color: "#0369a1", lang: "Code", title: "Azure DevOps", group: "Cloud and DevOps", blurb: "Pipelines, Repos, Bicep, App Service slots, AKS, Key Vault and monitoring on Azure.", questions: azureDevops },
   { slug: "aws-devops", mark: "AW", color: "#c2410c", lang: "Code", title: "AWS DevOps", group: "Cloud and DevOps", blurb: "CodePipeline, CodeBuild, CDK, ECS, Lambda, IAM and CloudWatch on AWS.", questions: awsDevops },
   { slug: "arrays", mark: "AR", color: "#0f766e", lang: "C#", title: "Arrays in C#", group: "Coding Problems", blurb: "Classic array problems solved in C# with their time and space cost.", questions: arrays },
