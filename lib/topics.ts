@@ -22,6 +22,7 @@ import mathLogic from "@/content/math-logic";
 import git from "@/content/git";
 import azureDevops from "@/content/azure-devops";
 import awsDevops from "@/content/aws-devops";
+import scenarios from "@/content/scenarios";
 import interviewSkills from "@/content/interview-skills";
 
 export type TopicMeta = {
@@ -60,6 +61,7 @@ export const TOPICS: Topic[] = [
   { slug: "trees", mark: "TR", color: "#15803d", lang: "C#", title: "Binary Trees in C#", group: "Coding Problems", blurb: "Traversals, BST checks and path problems with simple recursion.", questions: trees },
   { slug: "math-logic", mark: "ML", color: "#57534e", lang: "C#", title: "Math and Logic in C#", group: "Coding Problems", blurb: "Factorial, Fibonacci, primes, FizzBuzz, swaps, bits and the classic sorts.", questions: mathLogic },
   { slug: "ai", mark: "AI", color: "#be185d", lang: "Code", title: "AI for Developers", group: "AI", blurb: "LLMs, prompts, embeddings, RAG, agents and AI in .NET apps.", questions: ai },
+  { slug: "scenarios", mark: "RW", color: "#3f6212", lang: "Code", title: "Real World Scenarios", group: "Scenarios", blurb: "What you do when the API is slow, memory leaks, a release breaks, users get logged out or data leaks between tenants.", questions: scenarios },
   { slug: "interview-skills", mark: "IS", color: "#9a3412", lang: "Template", title: "Interview Skills", group: "Career", blurb: "Introducing yourself, STAR stories, production issues, conflicts and the questions to ask.", questions: interviewSkills },
 ];
 
