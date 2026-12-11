@@ -11,7 +11,7 @@ export default function NotFound() {
       <p>The link may be old, or the topic was renamed. Search for the question, or go back to the topic list.</p>
       <div className="status-actions">
         <OpenSearchButton className="btn btn-primary">Search questions</OpenSearchButton>
-        <Link href="/" className="btn">Back to all topics</Link>
+        <Link href="/topics" className="btn">Back to all topics</Link>
       </div>
     </section>
   );

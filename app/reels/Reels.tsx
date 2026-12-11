@@ -157,7 +157,7 @@ export default function Reels({ topics }: { topics: Topic[] }) {
   return (
     <div className="reels-shell">
       <header className="reels-bar">
-        <Link href={topic === "all" ? "/" : `/${topic}`} className="reels-icon-btn" aria-label="Close reel mode">
+        <Link href={topic === "all" ? "/topics" : `/${topic}`} className="reels-icon-btn" aria-label="Close reel mode">
           <Icon d={I.close} size={20} />
         </Link>
         <button className="reels-title" onClick={() => sheet.current?.showModal()}>

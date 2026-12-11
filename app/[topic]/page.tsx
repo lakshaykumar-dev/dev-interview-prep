@@ -44,7 +44,7 @@ export default async function TopicPage({ params }: PageProps<"/[topic]">) {
         <header className="topic-head">
           <TopicMark mark={topic.mark} color={topic.color} size={52} />
           <div>
-            <p className="crumb"><Link href="/">Home<PendingBar /></Link> / {topic.group}</p>
+            <p className="crumb"><Link href="/topics">All topics<PendingBar /></Link> / {topic.group}</p>
             <h1>{topic.title}</h1>
           </div>
         </header>

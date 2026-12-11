@@ -815,12 +815,6 @@ details.q { scroll-margin-top: 76px; }
 .explain-steps p { margin: 0; }
 .explain-note { margin: 8px 0 0; font-size: var(--fs-xs, 12px); }
 
-/* Home intro. New visitors see it first, the start button reveals the topics */
-html:not([data-started]) .home-topics { display: none; }
-html[data-started] .home-intro { display: none; }
-.home-topics, .home-intro { animation: home-in 0.35s ease-out; }
-@keyframes home-in { from { opacity: 0; transform: translateY(8px); } }
-@media (prefers-reduced-motion: reduce) { .home-topics, .home-intro { animation: none; } }
 
 .intro-hero { padding: 48px 0 8px; max-width: 760px; }
 .intro-eyebrow { margin: 0 0 10px; color: var(--accent); font-size: var(--fs-sm); font-weight: 600; }
@@ -847,7 +841,7 @@ html[data-started] .home-intro { display: none; }
 .intro-ready-actions .btn { padding: 12px 18px; font-size: var(--fs-md); }
 
 .hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
-.hero-links .link-btn { padding: 0; margin-top: 8px; }
+/* Home intro */
 
 /* Home intro, AI practice */
 .intro-ai { display: grid; grid-template-columns: 1fr minmax(280px, 400px); gap: 28px; align-items: start; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }

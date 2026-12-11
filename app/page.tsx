@@ -1,12 +1,6 @@
 import Link from "next/link";
-import PendingBar from "@/app/PendingBar";
-import { GROUPS, TOPICS } from "@/lib/topics";
-import { LEVELS } from "@/lib/types";
-import { OpenSearchButton } from "./GlobalSearch";
-import TopicProgress from "./TopicProgress";
-import TopicMark from "./TopicMark";
+import { TOPICS } from "@/lib/topics";
 import BlurText from "@/components/reactbits/BlurText";
-import { ShowIntro, StartButton } from "./HomeStart";
 
 const FEATURES = [
   { icon: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14zM6.5 17A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20v-5", title: "Simple answers with examples", text: "Every answer starts with a one line summary, then explains the idea in plain English with a real example and code where it helps." },
@@ -34,9 +28,6 @@ export default function Home() {
 
   return (
     <>
-      {/* Applies "already started" before paint, so returning visitors go straight to the topics */}
-      <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("home-started"))document.documentElement.dataset.started=""}catch(e){}` }} />
-
       <div className="home-intro">
         <section className="intro-hero">
           <p className="intro-eyebrow">Free .NET interview prep with an AI coach</p>
@@ -112,69 +103,12 @@ export default function Home() {
           <h2>Ready to face your AI interviewer?</h2>
           <p>Pick a topic, answer your first question out loud and see your score. Ten focused minutes a day and you will walk into your next .NET interview ready.</p>
           <div className="intro-ready-actions">
-            <StartButton>Yes, I&apos;m ready. Show me the topics</StartButton>
+            <Link href="/topics" className="btn btn-primary intro-start">Yes, I&apos;m ready. Show me the topics</Link>
             <Link href="/reels" className="btn">Just swipe through questions</Link>
           </div>
         </section>
       </div>
 
-      <div className="home-topics">
-      <section className="hero">
-        <BlurText as="h1" text="Get ready for your .NET interview" trigger="load" delay={70} blur={6} distance={12} direction="bottom" />
-        <p className="hero-lead">{allKeys.length} questions across {TOPICS.length} topics. Each one goes from basic to advanced in plain words, so you understand the idea and not just the answer.</p>
-        <OpenSearchButton className="hero-search">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-            <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
-          </svg>
-          <span>Search {allKeys.length} questions</span>
-          <kbd className="only-desktop">Ctrl K</kbd>
-        </OpenSearchButton>
-        <div className="hero-actions">
-          <Link href="/reels" className="reel-link reel-link-lg"><PendingBar />
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="5" y="2" width="14" height="20" rx="3" /><path d="m10 9 5 3-5 3z" /></svg>
-            <span><strong>Reel mode</strong><span className="muted">Swipe through questions one at a time</span></span>
-          </Link>
-        </div>
-        <div className="hero-progress">
-          <p className="muted">Your progress on this device</p>
-          <TopicProgress keys={allKeys} />
-          <span className="hero-links">
-            <Link href="/scores" className="hero-scores-link">See my spoken answer scores</Link>
-            <ShowIntro />
-          </span>
-        </div>
-      </section>
-
-      {GROUPS.map((group) => (
-        <section key={group} className="group">
-          <h2>{group}</h2>
-          <ul className="topic-list">
-            {TOPICS.filter((t) => t.group === group).map((t) => (
-              <li key={t.slug}>
-                <Link href={`/${t.slug}`} className="topic-row"><PendingBar />
-                  <TopicMark mark={t.mark} color={t.color} size={36} />
-                  <div className="topic-row-main">
-                    <h3>{t.title}</h3>
-                    <p>{t.blurb}</p>
-                  </div>
-                  <div className="topic-row-meta">
-                    <span className="topic-row-levels">
-                      {LEVELS.map((l) => (
-                        <span key={l}>
-                          <span className={`dot dot-${l.toLowerCase()}`} aria-hidden />
-                          {t.questions.filter((q) => q.level === l).length}<span className="sr-only"> {l}</span>
-                        </span>
-                      ))}
-                    </span>
-                    <TopicProgress keys={t.questions.map((q) => `${t.slug}/${q.id}`)} />
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-      </div>
     </>
   );
 }

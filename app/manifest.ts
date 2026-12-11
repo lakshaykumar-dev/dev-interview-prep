@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: ".NET Interview Prep",
     short_name: ".NET Prep",
     description: "Interview questions for .NET developers. From basic to advanced, in plain words.",
-    start_url: "/",
+    start_url: "/topics",
     display: "standalone",
     background_color: "#fafafa",
     theme_color: "#ffffff",
