@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useScores } from "@/lib/scores";
+import { toWav } from "@/lib/wav";
 import MicTest, { NAME_KEY } from "./MicTest";
 
 const MAX_SECONDS = 90;
-const PART_SECONDS = 25; // Sarvam speech to text takes at most 30 seconds per file
 
 type Result = { transcript: string; score: number; summary: string; good: string[]; missing: string[]; tip: string };
 type State =
@@ -49,32 +49,15 @@ export default function Assess({ topic, id, q }: { topic: string; id: string; q:
       return;
     }
     const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/ogg;codecs=opus"].find((t) => MediaRecorder.isTypeSupported(t)) ?? "";
-    const parts: { blob: Blob; ms: number }[] = [];
-    let recorder: MediaRecorder;
-    let partStart = 0;
+    const recorder = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+    const chunks: Blob[] = [];
     let finished = false;
     let cancelled = false;
     const began = Date.now();
 
-    // Each part is its own complete file, so the server can send every part to speech to text on its own
-    const startPart = () => {
-      recorder = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
-      const chunks: Blob[] = [];
-      partStart = Date.now();
-      const ms0 = partStart;
-      recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-      recorder.onstop = () => {
-        parts.push({ blob: new Blob(chunks, { type: recorder.mimeType }), ms: Date.now() - ms0 });
-        if (finished) send();
-        else startPart();
-      };
-      recorder.start();
-    };
-
     const tick = setInterval(() => {
       const seconds = Math.floor((Date.now() - began) / 1000);
       if (seconds >= MAX_SECONDS) return finish();
-      if (Date.now() - partStart >= PART_SECONDS * 1000) recorder.stop(); // onstop starts the next part
       setState({ kind: "recording", seconds });
     }, 250);
 
@@ -82,40 +65,40 @@ export default function Assess({ topic, id, q }: { topic: string; id: string; q:
       if (finished) return;
       finished = true;
       clearInterval(tick);
-      if (recorder.state === "recording") recorder.stop();
-      else send();
+      recorder.stop();
     };
     cancel.current = () => {
       finished = true;
       cancelled = true;
       clearInterval(tick);
+      if (recorder.state === "recording") recorder.stop();
       stream.getTracks().forEach((t) => t.stop());
     };
 
-    const send = async () => {
+    recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    recorder.onstop = async () => {
       stream.getTracks().forEach((t) => t.stop());
       if (cancelled) return;
-      const usable = parts.filter((p) => p.ms > 800 && p.blob.size > 0);
-      if (!usable.length) return setState({ kind: "error", message: "The recording was too short. Try again." });
       setState({ kind: "scoring" });
-      const ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
-      const form = new FormData();
-      form.append("topic", topic);
-      form.append("id", id);
-      usable.forEach((p, i) => form.append("audio", p.blob, `part${i}.${ext}`));
       try {
+        const { wav, seconds } = await toWav(new Blob(chunks, { type: recorder.mimeType }));
+        if (seconds < 0.8) return setState({ kind: "error", message: "The recording was too short. Try again." });
+        const form = new FormData();
+        form.append("topic", topic);
+        form.append("id", id);
+        form.append("audio", wav, "answer.wav");
         const res = await fetch("/api/assess", { method: "POST", body: form });
         const data = await res.json();
         if (res.ok) add({ key, q, score: data.score, at: Date.now() });
         setState(res.ok ? { kind: "done", result: data } : { kind: "error", message: data.error ?? "Something went wrong. Try again." });
       } catch {
-        setState({ kind: "error", message: "Could not reach the server. Check your connection and try again." });
+        setState({ kind: "error", message: "Could not send your answer. Check your connection and try again." });
       }
     };
 
     stop.current = finish;
     setState({ kind: "recording", seconds: 0 });
-    startPart();
+    recorder.start();
   }
 
   if (focused) {
@@ -185,7 +168,7 @@ export default function Assess({ topic, id, q }: { topic: string; id: string; q:
       <span className="muted assess-note">
         {state.kind === "error" ? <span className="assess-error">{state.message}</span>
           : mine.length ? <>Last score {mine.at(-1)!.score}/10, best {Math.max(...mine.map((a) => a.score))}/10 in {mine.length} {mine.length === 1 ? "try" : "tries"}.</>
-          : "Up to 1:30. Sarvam AI turns your voice into text and scores it."}
+          : "Up to 1:30. NVIDIA AI turns your voice into text and scores it."}
       </span>
       <span className="assess-links">
         <button className="link-btn" onClick={() => setMicTest(true)}>Test your mic</button>

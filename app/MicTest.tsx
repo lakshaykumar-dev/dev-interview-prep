@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { toWav } from "@/lib/wav";
 
 const SECONDS = 5;
 export const NAME_KEY = "speaker-name";
@@ -90,15 +91,14 @@ export default function MicTest({ onClose }: { onClose: () => void }) {
         return setState({ kind: "problem", title: "No sound reached the browser", detail: "Your mic is connected but silent. Check that it is not muted and that the right mic is picked in your system or browser settings." });
       }
       setState({ kind: "checking" });
-      const form = new FormData();
-      const ext = type.includes("mp4") ? "m4a" : type.includes("ogg") ? "ogg" : "webm";
-      form.append("audio", new Blob(chunks, { type: recorder.mimeType }), `mic.${ext}`);
       try {
+        const form = new FormData();
+        form.append("audio", (await toWav(new Blob(chunks, { type: recorder.mimeType }))).wav, "mic.wav");
         const res = await fetch("/api/mic-test", { method: "POST", body: form });
         const data = await res.json();
-        if (!res.ok) return setState({ kind: "problem", title: "Sarvam AI did not get your audio", detail: data.error ?? "Try again in a moment." });
+        if (!res.ok) return setState({ kind: "problem", title: "The speech model did not get your audio", detail: data.error ?? "Try again in a moment." });
         const transcript: string = data.transcript ?? "";
-        if (!transcript) return setState({ kind: "problem", title: "Sarvam AI got the audio but heard no words", detail: "Your mic works, but the sound is too quiet or noisy. Move closer to the mic or find a quieter spot." });
+        if (!transcript) return setState({ kind: "problem", title: "The speech model got the audio but heard no words", detail: "Your mic works, but the sound is too quiet or noisy. Move closer to the mic or find a quieter spot." });
         const name = nameFrom(transcript);
         if (name) localStorage.setItem(NAME_KEY, name);
         setState({ kind: "heard", name, transcript });
@@ -121,7 +121,7 @@ export default function MicTest({ onClose }: { onClose: () => void }) {
       {state.kind === "intro" && (
         <>
           <h2 id="mic-test-title">Say your name</h2>
-          <p className="mic-test-text">Press Start and say something like “My name is Riya”. Sarvam AI listens and greets you by name, so you know your mic and the scoring both work.</p>
+          <p className="mic-test-text">Press Start and say something like “My name is Riya”. The AI listens and greets you by name, so you know your mic and the scoring both work.</p>
           <div className="assess-focus-actions">
             <button className="btn btn-primary" onClick={start} autoFocus>Start</button>
             <button className="btn" onClick={close}>Close</button>
@@ -137,12 +137,12 @@ export default function MicTest({ onClose }: { onClose: () => void }) {
         </>
       )}
       {state.kind === "checking" && (
-        <p className="assess-focus-time" role="status"><span className="spinner" aria-hidden /> Sending to Sarvam AI…</p>
+        <p className="assess-focus-time" role="status"><span className="spinner" aria-hidden /> Listening…</p>
       )}
       {state.kind === "heard" && (
         <>
           <h2 id="mic-test-title">{state.name ? `Hi, ${state.name}!` : "We heard you"}</h2>
-          <p className="mic-test-text">Your mic works and Sarvam AI heard you clearly. You are ready to answer out loud.</p>
+          <p className="mic-test-text">Your mic works and the AI heard you clearly. You are ready to answer out loud.</p>
           <p className="mic-test-heard">We heard “{state.transcript}”</p>
           <div className="assess-focus-actions">
             <button className="btn btn-primary" onClick={close} autoFocus>Done</button>
