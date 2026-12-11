@@ -30,11 +30,17 @@ export function guard(req: Request, name: string, perHour: number): string | Res
 
 /** One chat completion. Returns the reply text, or null when NIM fails. */
 export async function chat(key: string, model: string, messages: unknown[], extra: Record<string, unknown> = {}) {
+  // A call now and then hangs on NVIDIA's side, so give up after 25 seconds and let the caller retry
   const res = await fetch(NIM, {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
     body: JSON.stringify({ model, messages, temperature: 0, max_tokens: 2048, chat_template_kwargs: { enable_thinking: false }, ...extra }),
+    signal: AbortSignal.timeout(25_000),
+  }).catch((e) => {
+    console.error("nim", model, String(e));
+    return null;
   });
+  if (!res) return null;
   if (!res.ok) {
     console.error("nim", model, res.status, (await res.text()).slice(0, 300));
     return null;

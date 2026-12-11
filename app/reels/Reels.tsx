@@ -1,6 +1,7 @@
 "use client";
 
 import AnswerExtras from "../AnswerExtras";
+import CodeExplain from "../CodeExplain";
 import Assess from "../Assess";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -201,6 +202,7 @@ export default function Reels({ topics }: { topics: Topic[] }) {
                         <pre translate="no"><code>{c.code.trim()}</code></pre>
                       </div>
                     )}
+                    {c.code && c.topic.lang !== "Template" && <CodeExplain topic={c.topic.slug} id={c.id} code={c.code} />}
                     <AnswerExtras q={c} />
                   </div>
                 ) : (

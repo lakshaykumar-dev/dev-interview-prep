@@ -799,3 +799,18 @@ details.q { scroll-margin-top: 76px; }
 .mic-meter span { display: block; height: 100%; background: var(--green); transform-origin: left; transition: transform 80ms linear; }
 .assess-links { display: inline-flex; gap: 12px; font-size: var(--fs-sm); }
 .assess-links .link-btn { padding: 0; }
+
+/* Explain this code line by line */
+.explain-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: -2px 0 12px; max-width: 760px; font-size: var(--fs-sm); }
+.explain-bar .ghost-btn { padding-left: 8px; color: var(--accent); font-weight: 500; }
+.explain-bar .ghost-btn:disabled { cursor: default; color: var(--muted); }
+.explain { margin: 0 0 16px; max-width: 760px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); padding: 14px 16px; }
+.explain-head { display: flex; align-items: center; justify-content: space-between; }
+.explain-head h4 { margin: 0; }
+.explain-overview { margin: 6px 0 12px; }
+.explain-steps { list-style: none; margin: 0; padding: 0; }
+.explain-steps li { padding: 10px 0; border-top: 1px solid var(--border); }
+.explain-steps pre { margin: 0 0 6px; padding: 8px 10px; border-radius: 8px; background: #18181b; color: #e4e4e7; font-size: 13px; overflow-x: auto; }
+.explain-ln { display: inline-block; width: 2.2em; margin-right: 8px; color: #71717a; text-align: right; user-select: none; }
+.explain-steps p { margin: 0; }
+.explain-note { margin: 8px 0 0; font-size: var(--fs-xs, 12px); }

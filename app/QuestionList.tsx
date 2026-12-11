@@ -1,6 +1,7 @@
 "use client";
 
 import AnswerExtras from "./AnswerExtras";
+import CodeExplain from "./CodeExplain";
 import Assess from "./Assess";
 import { useEffect, useRef, useState } from "react";
 import { LEVELS, type Level, type Question } from "@/lib/types";
@@ -204,6 +205,7 @@ export default function QuestionList({ questions, topic, lang }: { questions: Qu
                             <pre translate="no"><code>{q.code.trim()}</code></pre>
                           </div>
                         )}
+                        {q.code && lang !== "Template" && <CodeExplain topic={topic} id={q.id} code={q.code} />}
                         <AnswerExtras q={q} />
                         <div className="answer-actions">
                           <button className={isLearned ? "learn-btn on" : "learn-btn"} aria-pressed={isLearned} onClick={() => toggle(key)}>
