@@ -20,7 +20,8 @@ export async function POST(req: Request) {
   const transcript = await transcribe(audio, key, `The speaker answers a .NET interview question about ${topic.title}.`);
   if (transcript === null) return fail(502, "Could not turn your recording into text. Try again.");
   const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-  if (transcript.length < 3 || plain(transcript) === plain(q.q)) return fail(422, "We could not hear an answer. Check your microphone and try again.");
+  // Silence sometimes comes back as one stray word, so a real answer needs at least 3 words
+  if (transcript.split(/\s+/).length < 3 || plain(transcript) === plain(q.q)) return fail(422, "We could not hear an answer. Check your microphone and try again.");
 
   // 2. Score the transcript against the model answer
   const reference = [...q.a, q.code ? `Code:\n${q.code.trim()}` : ""].filter(Boolean).join("\n\n");
@@ -55,7 +56,8 @@ export async function POST(req: Request) {
         "Scoring: 0 to 3 wrong or off topic, 4 to 5 partly right with big gaps, 6 to 7 right but missing key points, 8 to 9 clear and correct with the key points, 10 excellent. Nobody needs every detail of the reference to score 8.",
         "Write to the candidate as \"you\", never \"the candidate\". Use short, simple English.",
         "summary: one full sentence on how the answer went overall.",
-        "good: up to 3 points the answer actually said and got right. Only list what is in the spoken answer.",
+        "If the spoken answer is empty, in another language, or does not try to answer the question, give score 0 and leave good empty.",
+        "good: up to 3 points the answer actually said and got right. Only list what is in the spoken answer, never copy points from the reference.",
         "missing: up to 3 important points from the reference that the answer left out or got wrong. Never repeat a point from good. Skip small details.",
         "tip: one sentence on how to make this answer stronger in a real interview.",
       ].join("\n"),
@@ -63,8 +65,8 @@ export async function POST(req: Request) {
     { role: "user", content: `Question:\n${q.q}\n\nReference answer:\n${reference}\n\nCandidate's spoken answer:\n${transcript}` },
   ];
 
-  // The model now and then returns an empty or broken reply, so try twice before giving up
-  for (let attempt = 0; attempt < 2; attempt++) {
+  // The model now and then returns an empty or broken reply, so try three times before giving up
+  for (let attempt = 0; attempt < 3; attempt++) {
     const content = await chat(key, MODELS.score, messages, options);
     if (content === null) continue;
     try {
