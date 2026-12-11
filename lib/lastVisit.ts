@@ -1,5 +1,6 @@
 // The topic and question you looked at last, kept on this device so the home page can offer to take you back.
-export type LastVisit = { slug: string; title: string; mark: string; color: string; id?: string; q?: string; at: number };
+// reel is set when the spot is in Reel mode: the reel url, which resumes at your card on its own.
+export type LastVisit = { slug: string; title: string; mark: string; color: string; id?: string; q?: string; reel?: string; at: number };
 
 const KEY = "last-visit";
 

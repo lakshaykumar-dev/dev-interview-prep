@@ -5,6 +5,7 @@ import CodeExplain from "../CodeExplain";
 import Assess from "../Assess";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { saveVisit } from "@/lib/lastVisit";
 import { useEffect, useRef, useState } from "react";
 import type { Topic, TopicMeta } from "@/lib/topics";
 import { LEVELS, type Level, type Question } from "@/lib/types";
@@ -101,7 +102,10 @@ export default function Reels({ topics }: { topics: Topic[] }) {
         if (!e.isIntersecting) return;
         const { i, key } = (e.target as HTMLElement).dataset;
         setCurrent(Number(i));
-        if (key) localStorage.setItem(posKey, key);
+        if (!key) return;
+        localStorage.setItem(posKey, key);
+        const c = all.find((x) => x.key === key);
+        if (c) saveVisit({ slug: c.topic.slug, title: c.topic.title, mark: c.topic.mark, color: c.topic.color, id: c.id, q: c.q, reel: location.pathname + location.search });
       }),
       { root, threshold: 0.6 },
     );

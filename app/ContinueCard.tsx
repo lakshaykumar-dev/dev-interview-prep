@@ -26,12 +26,12 @@ export default function ContinueCard() {
       <TopicMark mark={v.mark} color={v.color} size={44} />
       <div className="continue-main">
         <p className="continue-label">Welcome back. Continue where you left off?</p>
-        <h2 id="continue-title">{v.title}</h2>
+        <h2 id="continue-title">{v.reel ? `Reel mode, ${v.title}` : v.title}</h2>
         {v.q && <p className="continue-q">{v.q}</p>}
         <p className="continue-time">{ago(v.at)}</p>
       </div>
       <div className="continue-actions">
-        <Link href={`/${v.slug}${v.id ? `#${v.id}` : ""}`} className="btn btn-primary">Yes, take me back</Link>
+        <Link href={v.reel ?? `/${v.slug}${v.id ? `#${v.id}` : ""}`} className="btn btn-primary">Yes, take me back</Link>
         <button className="btn" onClick={() => setHidden(true)}>Not now</button>
       </div>
     </section>
