@@ -857,3 +857,13 @@ details.q { scroll-margin-top: 76px; }
 @media (max-width: 760px) { .intro-ai { grid-template-columns: 1fr; padding: 18px; } }
 .intro-section h2 { font-size: var(--fs-xl); line-height: 1.25; margin-bottom: 14px; }
 .intro-ai h2 { margin-bottom: 8px; }
+
+/* Home, continue where you left off */
+.continue { display: flex; align-items: center; gap: 14px 16px; flex-wrap: wrap; margin: 28px 0 -16px; padding: 16px 18px; border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); animation: fade 200ms ease-out; }
+.continue-main { flex: 1; min-width: 220px; }
+.continue-label { margin: 0 0 2px; color: var(--accent); font-size: var(--fs-sm); font-weight: 600; }
+.continue h2 { margin: 0; font-size: var(--fs-lg); }
+.continue-q { margin: 4px 0 0; color: var(--text-2); }
+.continue-time { margin: 4px 0 0; color: var(--muted); font-size: var(--fs-xs); }
+.continue-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.continue-actions .btn { padding: 10px 16px; }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { TOPICS } from "@/lib/topics";
 import BlurText from "@/components/reactbits/BlurText";
+import ContinueCard from "./ContinueCard";
 
 const FEATURES = [
   { icon: "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14zM6.5 17A2.5 2.5 0 0 0 4 19.5 2.5 2.5 0 0 0 6.5 22H20v-5", title: "Simple answers with examples", text: "Every answer starts with a one line summary, then explains the idea in plain English with a real example and code where it helps." },
@@ -29,6 +30,7 @@ export default function Home() {
   return (
     <>
       <div className="home-intro">
+        <ContinueCard />
         <section className="intro-hero">
           <p className="intro-eyebrow">Free .NET interview prep with an AI coach</p>
           <BlurText as="h1" text="Prepare for your .NET interview with AI" trigger="load" delay={70} blur={6} distance={12} direction="bottom" />

@@ -66,7 +66,7 @@ export default async function TopicPage({ params }: PageProps<"/[topic]">) {
           </Link>
         </div>
 
-        <QuestionList questions={topic.questions} topic={topic.slug} lang={topic.lang} explain={topic.group === "Coding Problems"} />
+        <QuestionList questions={topic.questions} topic={topic.slug} lang={topic.lang} explain={topic.group === "Coding Problems"} meta={{ title: topic.title, mark: topic.mark, color: topic.color }} />
 
         <nav className="pager" aria-label="Other topics">
           {[{ t: prev, label: "Previous", cls: "pager-card" }, { t: next, label: "Next", cls: "pager-card pager-next" }].map(({ t, label, cls }) => (

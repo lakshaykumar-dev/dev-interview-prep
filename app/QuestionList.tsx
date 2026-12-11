@@ -1,6 +1,7 @@
 "use client";
 
 import AnswerExtras from "./AnswerExtras";
+import { saveVisit } from "@/lib/lastVisit";
 import CodeExplain from "./CodeExplain";
 import Assess from "./Assess";
 import { useEffect, useRef, useState } from "react";
@@ -48,7 +49,9 @@ const LINK = "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-
 const ARROW = "M5 12h14m-6-6 6 6-6 6";
 const SEARCH = "m21 21-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z";
 
-export default function QuestionList({ questions, topic, lang, explain }: { questions: Question[]; topic: string; lang: string; explain: boolean }) {
+type Meta = { title: string; mark: string; color: string };
+
+export default function QuestionList({ questions, topic, lang, explain, meta }: { questions: Question[]; topic: string; lang: string; explain: boolean; meta: Meta }) {
   const [level, setLevel] = useState<Level | "All">("All");
   const [query, setQuery] = useState("");
   const [hideLearned, setHideLearned] = useState(false);
@@ -57,6 +60,9 @@ export default function QuestionList({ questions, topic, lang, explain }: { ques
   const searchRef = useRef<HTMLInputElement>(null);
 
   const keyOf = (q: Question) => `${topic}/${q.id}`;
+
+  // Remember this topic for "continue where you left off" on the home page
+  useEffect(() => saveVisit({ slug: topic, title: meta.title, mark: meta.mark, color: meta.color }), [topic, meta.title, meta.mark, meta.color]);
 
   useEffect(() => {
     // Open the question named in the url hash, e.g. /dotnet#what-is-the-clr
@@ -97,6 +103,8 @@ export default function QuestionList({ questions, topic, lang, explain }: { ques
   const onToggle = (e: React.SyntheticEvent<HTMLDetailsElement>) => {
     const el = e.currentTarget;
     if (!el.open) return;
+    const q = questions.find((x) => x.id === el.id);
+    if (q) saveVisit({ slug: topic, ...meta, id: q.id, q: q.q });
     setTimeout(() => {
       const top = el.getBoundingClientRect().top;
       if (top < 70 || top > innerHeight - 80) el.scrollIntoView({ block: "start", behavior: "smooth" });
