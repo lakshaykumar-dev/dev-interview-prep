@@ -202,7 +202,7 @@ export default function Reels({ topics }: { topics: Topic[] }) {
                         <pre translate="no"><code>{c.code.trim()}</code></pre>
                       </div>
                     )}
-                    {c.code && c.topic.lang !== "Template" && <CodeExplain topic={c.topic.slug} id={c.id} code={c.code} />}
+                    {c.code && c.topic.group === "Coding Problems" && <CodeExplain topic={c.topic.slug} id={c.id} code={c.code} />}
                     <AnswerExtras q={c} />
                   </div>
                 ) : (

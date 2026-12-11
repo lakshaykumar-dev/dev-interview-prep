@@ -14,7 +14,8 @@ export async function POST(req: Request) {
   if (key instanceof Response) return key;
 
   const { topic, id } = await req.json().catch(() => ({}));
-  const q = getTopic(String(topic))?.questions.find((x) => x.id === id);
+  const t = getTopic(String(topic));
+  const q = t?.group === "Coding Problems" ? t.questions.find((x) => x.id === id) : undefined;
   if (!q?.code) return fail(400, "This question has no code to explain.");
   const cacheKey = `${topic}/${id}`;
   const hit = cache.get(cacheKey);

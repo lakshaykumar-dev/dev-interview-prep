@@ -48,7 +48,7 @@ const LINK = "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-
 const ARROW = "M5 12h14m-6-6 6 6-6 6";
 const SEARCH = "m21 21-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z";
 
-export default function QuestionList({ questions, topic, lang }: { questions: Question[]; topic: string; lang: string }) {
+export default function QuestionList({ questions, topic, lang, explain }: { questions: Question[]; topic: string; lang: string; explain: boolean }) {
   const [level, setLevel] = useState<Level | "All">("All");
   const [query, setQuery] = useState("");
   const [hideLearned, setHideLearned] = useState(false);
@@ -205,7 +205,7 @@ export default function QuestionList({ questions, topic, lang }: { questions: Qu
                             <pre translate="no"><code>{q.code.trim()}</code></pre>
                           </div>
                         )}
-                        {q.code && lang !== "Template" && <CodeExplain topic={topic} id={q.id} code={q.code} />}
+                        {q.code && explain && <CodeExplain topic={topic} id={q.id} code={q.code} />}
                         <AnswerExtras q={q} />
                         <div className="answer-actions">
                           <button className={isLearned ? "learn-btn on" : "learn-btn"} aria-pressed={isLearned} onClick={() => toggle(key)}>
