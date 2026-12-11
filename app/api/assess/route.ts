@@ -17,7 +17,7 @@ const limited = (ip: string) => {
 const fail = (status: number, error: string) => Response.json({ error }, { status });
 
 export async function POST(req: Request) {
-  const key = process.env.SARVAM_SUBSCRIPTION_KEY;
+  const key = process.env.SARVAM_KEY;
   if (!key) return fail(503, "Assessment is not set up on this server yet.");
 
   const origin = req.headers.get("origin");
