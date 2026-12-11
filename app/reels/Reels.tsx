@@ -1,6 +1,7 @@
 "use client";
 
 import AnswerExtras from "../AnswerExtras";
+import Assess from "../Assess";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -187,6 +188,7 @@ export default function Reels({ topics }: { topics: Topic[] }) {
                 </div>
 
                 <h2 className="reel-q" onClick={() => !autoReveal && reveal(c.key)}>{c.q}</h2>
+                <Assess topic={c.topic.slug} id={c.id} />
 
                 {open ? (
                   <div className="reel-answer">

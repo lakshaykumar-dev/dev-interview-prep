@@ -1,6 +1,7 @@
 "use client";
 
 import AnswerExtras from "./AnswerExtras";
+import Assess from "./Assess";
 import { useEffect, useRef, useState } from "react";
 import { LEVELS, type Level, type Question } from "@/lib/types";
 import { useLearned } from "@/lib/progress";
@@ -190,6 +191,7 @@ export default function QuestionList({ questions, topic, lang }: { questions: Qu
                         <span className="chevron"><Icon d={CHEVRON} size={16} /></span>
                       </summary>
                       <div className="answer">
+                        <Assess topic={topic} id={q.id} />
                         <p className="short-answer"><Highlight text={q.a[0]} words={words} /></p>
                         {q.a.slice(1).map((p, j) => <p key={j}><Highlight text={p} words={words} /></p>)}
                         {q.code && (
