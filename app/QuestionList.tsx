@@ -45,6 +45,7 @@ const CHEVRON = "m6 9 6 6 6-6";
 const CHECK = "M20 6 9 17l-5-5";
 const LINK = "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7";
 const ARROW = "M5 12h14m-6-6 6 6-6 6";
+const SEARCH = "m21 21-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z";
 
 export default function QuestionList({ questions, topic, lang }: { questions: Question[]; topic: string; lang: string }) {
   const [level, setLevel] = useState<Level | "All">("All");
@@ -210,6 +211,9 @@ export default function QuestionList({ questions, topic, lang }: { questions: Qu
                             {isLearned ? "Learned" : "Mark as learned"}
                           </button>
                           <span className="answer-links">
+                            <a className="ghost-btn" href={`https://www.google.com/search?q=${encodeURIComponent(q.q)}`} target="_blank" rel="noopener noreferrer" title="Search this question on Google">
+                              <Icon d={SEARCH} size={14} /> Google it
+                            </a>
                             <CopyButton label="Copy link" className="ghost-btn" icon={LINK} text={() => `${location.origin}/${topic}#${q.id}`} />
                             <button className="ghost-btn" onClick={() => openNext(q.id)}>Next <Icon d={ARROW} size={14} /></button>
                           </span>
