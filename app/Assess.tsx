@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { useScores } from "@/lib/scores";
 
 const MAX_SECONDS = 90;
 const PART_SECONDS = 25; // Sarvam speech to text takes at most 30 seconds per file
@@ -16,8 +18,11 @@ type State =
 const MIC = "M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3";
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-export default function Assess({ topic, id }: { topic: string; id: string }) {
+export default function Assess({ topic, id, q }: { topic: string; id: string; q: string }) {
   const [state, setState] = useState<State>({ kind: "idle" });
+  const { attempts, add } = useScores();
+  const key = `${topic}/${id}`;
+  const mine = attempts.filter((a) => a.key === key);
   const stop = useRef<() => void>(() => {});
   useEffect(() => () => stop.current(), []);
 
@@ -84,6 +89,7 @@ export default function Assess({ topic, id }: { topic: string; id: string }) {
       try {
         const res = await fetch("/api/assess", { method: "POST", body: form });
         const data = await res.json();
+        if (res.ok) add({ key, q, score: data.score, at: Date.now() });
         setState(res.ok ? { kind: "done", result: data } : { kind: "error", message: data.error ?? "Something went wrong. Try again." });
       } catch {
         setState({ kind: "error", message: "Could not reach the server. Check your connection and try again." });
@@ -135,7 +141,11 @@ export default function Assess({ topic, id }: { topic: string; id: string }) {
           <summary>What we heard</summary>
           <p>{r.transcript}</p>
         </details>
-        <button className="btn" onClick={start}>Try again</button>
+        <div className="assess-foot">
+          <button className="btn" onClick={start}>Try again</button>
+          {mine.length > 1 && <span className="muted">Before this: {mine.slice(-6, -1).map((a) => a.score).join(", ")}</span>}
+          <Link href="/scores" className="assess-history-link">All my scores</Link>
+        </div>
       </div>
     );
   }
@@ -146,7 +156,11 @@ export default function Assess({ topic, id }: { topic: string; id: string }) {
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={MIC} /></svg>
         Answer out loud and get a score
       </button>
-      <span className="muted assess-note">{state.kind === "error" ? <span className="assess-error">{state.message}</span> : "Up to 1:30. Sarvam AI turns your voice into text and scores it."}</span>
+      <span className="muted assess-note">
+        {state.kind === "error" ? <span className="assess-error">{state.message}</span>
+          : mine.length ? <>Last score {mine.at(-1)!.score}/10, best {Math.max(...mine.map((a) => a.score))}/10 in {mine.length} {mine.length === 1 ? "try" : "tries"}. <Link href="/scores">All my scores</Link></>
+          : "Up to 1:30. Sarvam AI turns your voice into text and scores it."}
+      </span>
     </div>
   );
 }

@@ -755,3 +755,31 @@ details.q { scroll-margin-top: 76px; }
 .assess-transcript summary { cursor: pointer; font-weight: 500; }
 .assess-transcript p { margin: 6px 0 0; }
 @media (prefers-reduced-motion: reduce) { .rec-dot, .spinner { animation-duration: 3s; } }
+
+/* Score history */
+.scores { max-width: 760px; padding: 32px 0 16px; }
+.scores h1 { font-size: var(--fs-2xl); margin: 0 0 4px; }
+.scores h2 { font-size: var(--fs-lg); margin: 32px 0 8px; }
+.score-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 20px; }
+.score-stats div { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.score-stats strong { font-size: var(--fs-xl); font-variant-numeric: tabular-nums; }
+.score-stats span { color: var(--muted); font-size: var(--fs-sm); }
+.score-stats em { font-style: normal; font-weight: 600; }
+.score-stats em.up { color: #15803d; }
+.score-stats em.down { color: #b91c1c; }
+.score-chart { display: flex; align-items: flex-end; gap: 4px; height: 120px; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.score-chart .bar { flex: 1; max-width: 24px; border-radius: 3px 3px 0 0; }
+.score-chart .score-good { background: #22c55e; }
+.score-chart .score-ok { background: #f59e0b; }
+.score-chart .score-low { background: #ef4444; }
+.score-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.score-list li { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; padding: 10px 14px; border-top: 1px solid var(--border); }
+.score-list li:first-child { border-top: 0; }
+.score-list li .muted { grid-column: 2; font-size: var(--fs-xs); }
+.score-list a { color: var(--text); }
+.score-list a:hover { color: var(--accent); }
+.score-chip { grid-row: span 2; align-self: center; width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.score-clear { margin-top: 24px; color: var(--advanced); }
+.assess-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: var(--fs-sm); }
+.assess-history-link { margin-left: auto; }
+.hero-scores-link { display: inline-block; margin-top: 8px; font-size: var(--fs-sm); }

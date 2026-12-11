@@ -188,7 +188,7 @@ export default function Reels({ topics }: { topics: Topic[] }) {
                 </div>
 
                 <h2 className="reel-q" onClick={() => !autoReveal && reveal(c.key)}>{c.q}</h2>
-                <Assess topic={c.topic.slug} id={c.id} />
+                <Assess topic={c.topic.slug} id={c.id} q={c.q} />
 
                 {open ? (
                   <div className="reel-answer">

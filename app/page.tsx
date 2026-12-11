@@ -31,6 +31,7 @@ export default function Home() {
         <div className="hero-progress">
           <p className="muted">Your progress on this device</p>
           <TopicProgress keys={allKeys} />
+          <Link href="/scores" className="hero-scores-link">See my spoken answer scores</Link>
         </div>
       </section>
 

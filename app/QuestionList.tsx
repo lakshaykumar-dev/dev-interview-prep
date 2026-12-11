@@ -191,7 +191,7 @@ export default function QuestionList({ questions, topic, lang }: { questions: Qu
                         <span className="chevron"><Icon d={CHEVRON} size={16} /></span>
                       </summary>
                       <div className="answer">
-                        <Assess topic={topic} id={q.id} />
+                        <Assess topic={topic} id={q.id} q={q.q} />
                         <p className="short-answer"><Highlight text={q.a[0]} words={words} /></p>
                         {q.a.slice(1).map((p, j) => <p key={j}><Highlight text={p} words={words} /></p>)}
                         {q.code && (
