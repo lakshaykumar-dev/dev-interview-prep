@@ -19,6 +19,7 @@ import lists from "@/content/lists";
 import trees from "@/content/trees";
 import strings from "@/content/strings";
 import mathLogic from "@/content/math-logic";
+import git from "@/content/git";
 import azureDevops from "@/content/azure-devops";
 import awsDevops from "@/content/aws-devops";
 import interviewSkills from "@/content/interview-skills";
@@ -50,6 +51,7 @@ export const TOPICS: Topic[] = [
   { slug: "system-design", mark: "SD", color: "#475569", lang: "Code", title: "System Design", group: "System Design", blurb: "Scaling, caching, queues, databases and real design problems.", questions: systemDesign },
   { slug: "microservices", mark: "MQ", color: "#065f46", lang: "Code", title: "Microservices and Messaging", group: "System Design", blurb: "Service boundaries, queues and topics, outbox, sagas, retries, Kafka, RabbitMQ and Service Bus.", questions: microservices },
   { slug: "networking", mark: "NW", color: "#155e75", lang: "Code", title: "Networking", group: "System Design", blurb: "TCP, UDP, DNS, HTTP, TLS, CORS, proxies, subnets and how to debug a network issue.", questions: networking },
+  { slug: "git", mark: "GT", color: "#7c2d12", lang: "Bash", title: "Git and Version Control", group: "Cloud and DevOps", blurb: "Git basics, merge and rebase, undoing mistakes, branching strategies, and Azure Repos pull requests and policies.", questions: git },
   { slug: "azure-devops", mark: "AZ", color: "#0369a1", lang: "Code", title: "Azure DevOps", group: "Cloud and DevOps", blurb: "Pipelines, Repos, Bicep, App Service slots, AKS, Key Vault and monitoring on Azure.", questions: azureDevops },
   { slug: "aws-devops", mark: "AW", color: "#c2410c", lang: "Code", title: "AWS DevOps", group: "Cloud and DevOps", blurb: "CodePipeline, CodeBuild, CDK, ECS, Lambda, IAM and CloudWatch on AWS.", questions: awsDevops },
   { slug: "arrays", mark: "AR", color: "#0f766e", lang: "C#", title: "Arrays in C#", group: "Coding Problems", blurb: "Classic array problems solved in C# with their time and space cost.", questions: arrays },
