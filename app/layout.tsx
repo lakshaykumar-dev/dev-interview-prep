@@ -6,6 +6,7 @@ import { TOPICS, topicMeta } from "@/lib/topics";
 import Pwa from "./Pwa";
 import GlobalSearch from "./GlobalSearch";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 
 const plexSans = IBM_Plex_Sans({ variable: "--font-sans", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 const plexMono = IBM_Plex_Mono({ variable: "--font-mono", subsets: ["latin"], weight: ["400", "500"] });
@@ -60,6 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
           <p className="author-credit">Developed by Lakshay Kumar</p>
         </footer>
+        <Analytics />
       </body>
     </html>
   );
