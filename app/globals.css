@@ -841,10 +841,25 @@ html[data-started] .home-intro { display: none; }
 .intro-steps p { margin: 4px 0 0; color: var(--muted); font-size: var(--fs-sm); line-height: 1.55; }
 
 .intro-ready { margin: 44px 0 56px; padding: 28px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); text-align: center; }
-.intro-ready h2 { font-size: var(--fs-xl); margin: 0 0 8px; }
+.intro-ready h2 { font-size: var(--fs-xl); line-height: 1.25; margin: 0 0 8px; }
 .intro-ready p { margin: 0 auto; max-width: 520px; color: var(--muted); }
 .intro-ready-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 20px; }
 .intro-ready-actions .btn { padding: 12px 18px; font-size: var(--fs-md); }
 
 .hero-links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; }
 .hero-links .link-btn { padding: 0; margin-top: 8px; }
+
+/* Home intro, AI practice */
+.intro-ai { display: grid; grid-template-columns: 1fr minmax(280px, 400px); gap: 28px; align-items: start; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.intro-ai-lead { margin: 0 0 14px; color: var(--muted); }
+.intro-ai-steps { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--text-2); }
+.intro-ai-steps strong { color: var(--text); }
+.intro-ai-more { margin: 14px 0 0; color: var(--muted); font-size: var(--fs-sm); }
+.intro-ai-demo { margin: 0; padding: 14px; border-radius: var(--radius); background: var(--subtle); }
+.intro-ai-demo figcaption { margin-bottom: 8px; color: var(--muted); font-size: var(--fs-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.intro-ai-q { margin: 0 0 10px; font-weight: 600; }
+.intro-ai-demo .assess { margin: 0; }
+.ai-tag { margin-left: 8px; padding: 1px 6px; border-radius: 6px; background: var(--accent-soft); color: var(--accent); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; vertical-align: 2px; }
+@media (max-width: 760px) { .intro-ai { grid-template-columns: 1fr; padding: 18px; } }
+.intro-section h2 { font-size: var(--fs-xl); line-height: 1.25; margin-bottom: 14px; }
+.intro-ai h2 { margin-bottom: 8px; }
