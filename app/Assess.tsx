@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useScores } from "@/lib/scores";
+import MicTest, { NAME_KEY } from "./MicTest";
 
 const MAX_SECONDS = 90;
 const PART_SECONDS = 25; // Sarvam speech to text takes at most 30 seconds per file
@@ -21,6 +22,7 @@ const fmt = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "
 
 export default function Assess({ topic, id, q }: { topic: string; id: string; q: string }) {
   const [state, setState] = useState<State>({ kind: "idle" });
+  const [micTest, setMicTest] = useState(false);
   const { attempts, add } = useScores();
   const key = `${topic}/${id}`;
   const mine = attempts.filter((a) => a.key === key);
@@ -119,7 +121,7 @@ export default function Assess({ topic, id, q }: { topic: string; id: string; q:
   if (focused) {
     return createPortal(
       <div className="assess-focus" role="dialog" aria-modal="true" aria-labelledby="assess-focus-q">
-        <p className="assess-focus-label">Answer out loud</p>
+        <p className="assess-focus-label">{localStorage.getItem(NAME_KEY) ? `Your turn, ${localStorage.getItem(NAME_KEY)}. Answer out loud` : "Answer out loud"}</p>
         <h2 id="assess-focus-q">{q}</h2>
         {state.kind === "recording" ? (
           <>
@@ -182,9 +184,14 @@ export default function Assess({ topic, id, q }: { topic: string; id: string; q:
       </button>
       <span className="muted assess-note">
         {state.kind === "error" ? <span className="assess-error">{state.message}</span>
-          : mine.length ? <>Last score {mine.at(-1)!.score}/10, best {Math.max(...mine.map((a) => a.score))}/10 in {mine.length} {mine.length === 1 ? "try" : "tries"}. <Link href="/scores">All my scores</Link></>
+          : mine.length ? <>Last score {mine.at(-1)!.score}/10, best {Math.max(...mine.map((a) => a.score))}/10 in {mine.length} {mine.length === 1 ? "try" : "tries"}.</>
           : "Up to 1:30. Sarvam AI turns your voice into text and scores it."}
       </span>
+      <span className="assess-links">
+        <button className="link-btn" onClick={() => setMicTest(true)}>Test your mic</button>
+        {mine.length > 0 && <Link href="/scores">All my scores</Link>}
+      </span>
+      {micTest && <MicTest onClose={() => setMicTest(false)} />}
     </div>
   );
 }

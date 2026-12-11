@@ -1,28 +1,12 @@
 import { getTopic } from "@/lib/topics";
+import { SARVAM, fail, guard, transcribe } from "@/lib/sarvam";
 
-const SARVAM = "https://api.sarvam.ai";
 const MAX_PARTS = 4; // Sarvam sync speech to text takes 30 seconds at most, so the browser sends 25 second parts (1:30 in all)
 const MAX_PART_BYTES = 2 * 1024 * 1024;
 
-// ponytail: in-memory limit per server instance, move to a shared store (Upstash, Vercel KV) if the key gets abused
-const hits = new Map<string, number[]>();
-const limited = (ip: string) => {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60 * 60 * 1000);
-  recent.push(now);
-  hits.set(ip, recent);
-  return recent.length > 30;
-};
-
-const fail = (status: number, error: string) => Response.json({ error }, { status });
-
 export async function POST(req: Request) {
-  const key = process.env.SARVAM_KEY;
-  if (!key) return fail(503, "Assessment is not set up on this server yet.");
-
-  const origin = req.headers.get("origin");
-  if (origin && new URL(origin).host !== req.headers.get("host")) return fail(403, "Not allowed.");
-  if (limited(req.headers.get("x-forwarded-for")?.split(",")[0] ?? "local")) return fail(429, "You reached the limit of 30 answers an hour. Try again later.");
+  const key = guard(req, "assess", 30);
+  if (key instanceof Response) return key;
 
   const form = await req.formData();
   const parts = form.getAll("audio").filter((p): p is File => p instanceof Blob && p.size > 0);
@@ -32,20 +16,7 @@ export async function POST(req: Request) {
   if (parts.length > MAX_PARTS || parts.some((p) => p.size > MAX_PART_BYTES)) return fail(413, "The recording is too long.");
 
   // 1. Speech to text, all parts at once
-  const texts = await Promise.all(parts.map(async (part) => {
-    const stt = new FormData();
-    // Sarvam rejects codec suffixes such as "audio/webm;codecs=opus", so send the bare type
-    stt.append("file", new Blob([part], { type: part.type.split(";")[0] || "audio/webm" }), part.name || "answer.webm");
-    stt.append("model", "saaras:v4");
-    stt.append("mode", "transcribe");
-    stt.append("language_code", "unknown");
-    const res = await fetch(`${SARVAM}/speech-to-text`, { method: "POST", headers: { "api-subscription-key": key }, body: stt });
-    if (!res.ok) {
-      console.error("sarvam stt", res.status, await res.text());
-      return null;
-    }
-    return String((await res.json()).transcript ?? "").trim();
-  }));
+  const texts = await Promise.all(parts.map((part) => transcribe(part, key)));
   if (texts.includes(null)) return fail(502, "Could not turn your recording into text. Try again.");
   const transcript = texts.join(" ").trim();
   if (transcript.length < 3) return fail(422, "We could not hear an answer. Check your microphone and try again.");
