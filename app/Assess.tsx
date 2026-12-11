@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useScores } from "@/lib/scores";
 
 const MAX_SECONDS = 90;
@@ -24,7 +25,18 @@ export default function Assess({ topic, id, q }: { topic: string; id: string; q:
   const key = `${topic}/${id}`;
   const mine = attempts.filter((a) => a.key === key);
   const stop = useRef<() => void>(() => {});
-  useEffect(() => () => stop.current(), []);
+  const cancel = useRef<() => void>(() => {});
+  useEffect(() => () => cancel.current(), []);
+
+  // While you answer, a full screen panel shows only the question, so the answer stays out of sight
+  const focused = state.kind === "recording" || state.kind === "scoring";
+  useEffect(() => {
+    if (!focused) return;
+    const html = document.documentElement;
+    const before = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => { html.style.overflow = before; };
+  }, [focused]);
 
   async function start() {
     let stream: MediaStream;
@@ -39,6 +51,7 @@ export default function Assess({ topic, id, q }: { topic: string; id: string; q:
     let recorder: MediaRecorder;
     let partStart = 0;
     let finished = false;
+    let cancelled = false;
     const began = Date.now();
 
     // Each part is its own complete file, so the server can send every part to speech to text on its own
@@ -70,14 +83,16 @@ export default function Assess({ topic, id, q }: { topic: string; id: string; q:
       if (recorder.state === "recording") recorder.stop();
       else send();
     };
-    stop.current = () => {
+    cancel.current = () => {
       finished = true;
+      cancelled = true;
       clearInterval(tick);
       stream.getTracks().forEach((t) => t.stop());
     };
 
     const send = async () => {
       stream.getTracks().forEach((t) => t.stop());
+      if (cancelled) return;
       const usable = parts.filter((p) => p.ms > 800 && p.blob.size > 0);
       if (!usable.length) return setState({ kind: "error", message: "The recording was too short. Try again." });
       setState({ kind: "scoring" });
@@ -101,18 +116,27 @@ export default function Assess({ topic, id, q }: { topic: string; id: string; q:
     startPart();
   }
 
-  if (state.kind === "recording") {
-    return (
-      <div className="assess recording" role="status">
-        <span className="rec-dot" aria-hidden />
-        <span className="assess-time">{fmt(state.seconds)} <span className="muted">/ {fmt(MAX_SECONDS)}</span></span>
-        <button className="btn btn-primary" onClick={() => stop.current()}>Stop and get score</button>
-      </div>
+  if (focused) {
+    return createPortal(
+      <div className="assess-focus" role="dialog" aria-modal="true" aria-labelledby="assess-focus-q">
+        <p className="assess-focus-label">Answer out loud</p>
+        <h2 id="assess-focus-q">{q}</h2>
+        {state.kind === "recording" ? (
+          <>
+            <p className="assess-focus-time" role="timer">
+              <span className="rec-dot" aria-hidden /> {fmt(state.seconds)} <span className="muted">/ {fmt(MAX_SECONDS)}</span>
+            </p>
+            <div className="assess-focus-actions">
+              <button className="btn btn-primary" onClick={() => stop.current()} autoFocus>Stop and get score</button>
+              <button className="btn" onClick={() => { cancel.current(); setState({ kind: "idle" }); }}>Cancel</button>
+            </div>
+          </>
+        ) : (
+          <p className="assess-focus-time" role="status"><span className="spinner" aria-hidden /> Listening to your answer and scoring it…</p>
+        )}
+      </div>,
+      document.body,
     );
-  }
-
-  if (state.kind === "scoring") {
-    return <div className="assess" role="status"><span className="spinner" aria-hidden /> Listening to your answer and scoring it…</div>;
   }
 
   if (state.kind === "done") {
