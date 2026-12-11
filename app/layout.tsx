@@ -54,8 +54,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <p>This site is free, with no login and no ads. Each topic goes from basic to advanced, and every answer comes with the follow up questions an interviewer is likely to ask next.</p>
               <p>Practice a little every day and say the answer out loud before you open it. All the best for your interview.</p>
               <p className="author-links">
-                <a href="https://lakshaykumar-dev.github.io/resume/" target="_blank" rel="noopener noreferrer">Read more about me</a>
-                <a href="https://www.linkedin.com/in/lakshay-kumar-454264194/" target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a>
+                <a href="https://lakshaykumar-dev.github.io/resume/" target="_blank" rel="noopener noreferrer">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6" /></svg>
+                  Read more about me
+                </a>
+                <a href="https://www.linkedin.com/in/lakshay-kumar-454264194/" target="_blank" rel="noopener noreferrer">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" /></svg>
+                  Connect on LinkedIn
+                </a>
               </p>
             </div>
           </div>
