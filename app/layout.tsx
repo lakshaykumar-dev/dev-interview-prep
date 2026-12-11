@@ -24,7 +24,7 @@ const PAGES = ["/", "/reels", ...TOPICS.map((t) => `/${t.slug}`)];
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${plexSans.variable} ${plexMono.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning className={`${plexSans.variable} ${plexMono.variable}`}>
       <body>
         <a href="#main" className="skip-link">Skip to content</a>
         <header className="site-header">
